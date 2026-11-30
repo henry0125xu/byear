@@ -143,6 +143,11 @@ export function setupShortcuts(transport: Transport, chords: ChordPanel, pad: No
         e.preventDefault(); // keep the "m" out of the label input that opens
         notebook.addMarker();
         break;
+      case "n":
+      case "N":
+        e.preventDefault(); // keep the "n" out of the note input that opens
+        notebook.addNote();
+        break;
       case "p":
       case "P": {
         const chord = chords.lastPlayed();

@@ -11,13 +11,15 @@ import {
   spans,
   updateAnnotation,
 } from "../workspace/annotations";
-import { MAX_ANNOTATIONS, type Annotation, type ChordEntry } from "../workspace/workspace";
+import { MAX_ANNOTATIONS, MAX_NOTE_TEXT, type Annotation, type ChordEntry } from "../workspace/workspace";
 import { workspaceChanged } from "./changes";
 import { $, fmt } from "./dom";
 
 export interface Notebook {
   /** `M`: adds a marker at A (loop on) or the playhead, and opens its label for typing. */
   addMarker(): void;
+  /** `N`: adds a text note there, and opens it for typing. */
+  addNote(): void;
   /** `P` / Shift+click a chord button: pins a copy of the chord at A (loop on) or the playhead. */
   pinChord(chord: ChordEntry): void;
   /** Delete key: removes the selected annotation. False if none is selected. */
@@ -34,14 +36,17 @@ const DRAG_THRESHOLD_PX = 4;
 /** Two presses on the same annotation within this time edit it (the lane is rebuilt on each press, so "dblclick" can't be used). */
 const DOUBLE_PRESS_MS = 400;
 
-/** Lane rows, top to bottom. Each item spans to the next one of its type. */
-const ROWS = ["marker", "chord"] as const;
+/**
+ * Lane rows, top to bottom. Each item's label may run to the next one of its type.
+ * The note row only shows when the song has notes.
+ */
+const ROWS = ["marker", "chord", "note"] as const;
 
 const textOf = (a: Annotation) => (a.type === "marker" ? a.label : a.type === "chord" ? a.symbol : a.text);
 
 /**
  * Annotations (v0.3, Decisions #16–19), shown in the lane above the waveform:
- * markers on the top row, chords below. Click seeks and selects, drag moves,
+ * markers on the top row, chords below, then notes. Click seeks and selects, drag moves,
  * double press edits.
  */
 export function setupNotebook(player: Player, onMarks: (times: number[]) => void): Notebook {
@@ -59,6 +64,7 @@ export function setupNotebook(player: Player, onMarks: (times: number[]) => void
   function render(): void {
     const d = player.duration;
     lane.replaceChildren();
+    lane.classList.toggle("has-notes", list.some((a) => a.type === "note"));
     onMarks(list.filter((a) => a.type === "marker").map((a) => a.time));
     if (!d) return;
     const sorted = [...list].sort((x, y) => x.time - y.time); // a drag can leave `list` out of order
@@ -99,7 +105,8 @@ export function setupNotebook(player: Player, onMarks: (times: number[]) => void
   function editor(a: Annotation): HTMLInputElement {
     const input = document.createElement("input");
     input.className = "ann-edit";
-    input.maxLength = 40;
+    input.maxLength = a.type === "note" ? MAX_NOTE_TEXT : 40;
+    input.classList.toggle("wide", a.type === "note");
     input.placeholder = a.type === "marker" ? "Section name" : a.type === "chord" ? "Chord" : "Note";
     input.value = editing?.isNew ? "" : textOf(a);
     let done = false;
@@ -199,13 +206,18 @@ export function setupNotebook(player: Player, onMarks: (times: number[]) => void
   const full = () => !player.duration || editing !== null || list.length >= MAX_ANNOTATIONS;
   const here = () => pinTime(player.loop, player.currentTime, player.duration);
 
+  /** Adds an empty marker or note and opens it; it is removed again if left empty. */
+  function addText(type: "marker" | "note"): void {
+    if (full()) return;
+    const id = newId(list);
+    const time = here();
+    list = insertAnnotation(list, type === "marker" ? { id, time, type, label: "" } : { id, time, type, text: "" });
+    startEdit(id, true);
+  }
+
   return {
-    addMarker() {
-      if (full()) return;
-      const id = newId(list);
-      list = insertAnnotation(list, { id, time: here(), type: "marker", label: "" });
-      startEdit(id, true);
-    },
+    addMarker: () => addText("marker"),
+    addNote: () => addText("note"),
     pinChord(chord) {
       if (full()) return;
       const r = placeChord(list, chord, here());
