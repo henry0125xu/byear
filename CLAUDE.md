@@ -61,7 +61,7 @@ Only pure logic is tested; sound quality and UI are judged by the user.
 | [src/ui/shortcuts.ts](src/ui/shortcuts.ts) | `setupShortcuts`: all global keys (keydown/keyup), command / play mode (Tab), held chord keys `1`–`9`, held note keys |
 | [src/music/keyboard.ts](src/music/keyboard.ts) | Play-mode layout as data (`PLAY_KEYS` by `KeyboardEvent.code`), octave shift, key labels. Pure, tested |
 | [src/ui/fileInput.ts](src/ui/fileInput.ts) | `setupFileInput`: picker and drag-and-drop, decode |
-| [src/ui/dom.ts](src/ui/dom.ts) | `$`, `fmt`, `releaseOnPointerUp` |
+| [src/ui/dom.ts](src/ui/dom.ts) | `$`, `fmt`, `releaseOnPointerUp`, `icon(name)` (markup for a line icon from the `<symbol id="i-…">` sprite at the top of index.html) |
 | [src/ui/theme.ts](src/ui/theme.ts) | `setupTheme`: Auto / Light / Dark button (localStorage `byear.theme`, absent = Auto); always resolves to `data-theme="light"\|"dark"` on `<html>`. index.html repeats the resolution inline before first paint |
 | [src/ui/help.ts](src/ui/help.ts) | Shortcut list `<dialog>` (`?` key in command mode, `?` header button); global shortcuts pause while it is open |
 | [src/style.css](src/style.css) | Design tokens (light, then one `[data-theme="dark"]` block), two-column layout (main + 272 px sidebar, one column under 900 px) |

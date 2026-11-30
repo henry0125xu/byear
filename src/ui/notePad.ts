@@ -1,5 +1,5 @@
 import type { HeldNotes, Tones } from "../audio/tones";
-import { $, releaseOnPointerUp } from "./dom";
+import { $, icon, releaseOnPointerUp } from "./dom";
 import { NoteGrid } from "./noteGrid";
 import { Piano } from "./piano";
 
@@ -30,7 +30,7 @@ export function setupNotePad(tones: Tones): NotePad {
   function setView(view: "grid" | "piano"): void {
     $("note-grid").hidden = view !== "grid";
     $("piano").hidden = view !== "piano";
-    $("pad-toggle").textContent = view === "grid" ? "Piano view" : "Grid view";
+    $("pad-toggle").innerHTML = view === "grid" ? `${icon("piano")}Piano view` : `${icon("grid")}Grid view`;
     localStorage.setItem(PAD_KEY, view);
     if (view === "piano") requestAnimationFrame(() => piano.centerOn(60));
   }

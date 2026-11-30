@@ -1,3 +1,5 @@
+import { icon } from "./dom";
+
 const NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 const LOWEST = 21; // A0
 const HIGHEST = 108; // C8
@@ -21,13 +23,13 @@ export class NoteGrid {
     const nav = document.createElement("div");
     nav.className = "grid-nav";
     const up = document.createElement("button");
-    up.textContent = "▲";
+    up.innerHTML = icon("chevron-up");
     up.title = "Octaves up";
     const down = document.createElement("button");
-    down.textContent = "▼";
+    down.innerHTML = icon("chevron-down");
     down.title = "Octaves down";
     this.rangeLabel = document.createElement("span");
-    this.rangeLabel.className = "muted small mono";
+    this.rangeLabel.className = "muted small num";
     up.addEventListener("click", () => this.shift(1));
     down.addEventListener("click", () => this.shift(-1));
     nav.append(up, this.rangeLabel, down);

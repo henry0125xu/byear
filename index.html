@@ -14,23 +14,52 @@
     </script>
   </head>
   <body>
+    <!-- Icon sprite: <svg class="i"><use href="#i-name" /></svg>; icon() in src/ui/dom.ts. -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="i-folder" viewBox="0 0 16 16"><path d="M2 4.5A1.5 1.5 0 0 1 3.5 3h2.4l1.5 1.5h5.1A1.5 1.5 0 0 1 14 6v5.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11.5z" /></symbol>
+      <symbol id="i-download" viewBox="0 0 16 16"><path d="M8 2.5v7.5M4.75 6.75 8 10l3.25-3.25M3 13h10" /></symbol>
+      <symbol id="i-upload" viewBox="0 0 16 16"><path d="M8 10.5V3M4.75 6.25 8 3l3.25 3.25M3 13h10" /></symbol>
+      <symbol id="i-reset" viewBox="0 0 16 16"><path d="M3.3 6.3A5 5 0 1 1 3.9 10.9M3 3v3.5h3.5" /></symbol>
+      <symbol id="i-repeat" viewBox="0 0 16 16"><path d="M2.75 7.5V6.5a2.5 2.5 0 0 1 2.5-2.5h7.5M10.75 2l2 2-2 2M13.25 8.5v1a2.5 2.5 0 0 1-2.5 2.5h-7.5M5.25 14l-2-2 2-2" /></symbol>
+      <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3.5v9M3.5 8h9" /></symbol>
+      <symbol id="i-sliders" viewBox="0 0 16 16"><path d="M2.5 4.5h6M11.5 4.5h2M2.5 11.5h2M7.5 11.5h6" /><circle cx="10" cy="4.5" r="1.5" /><circle cx="6" cy="11.5" r="1.5" /></symbol>
+      <symbol id="i-x" viewBox="0 0 16 16"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" /></symbol>
+      <symbol id="i-eraser" viewBox="0 0 16 16"><path d="M9.2 2.9 13.1 6.8a1 1 0 0 1 0 1.4L8.3 13H5.2L2.9 10.7a1 1 0 0 1 0-1.4L7.8 2.9a1 1 0 0 1 1.4 0zM5.5 6.2l4.3 4.3M8.3 13h5.2" /></symbol>
+      <symbol id="i-chevron-up" viewBox="0 0 16 16"><path d="M4.5 10 8 6.5l3.5 3.5" /></symbol>
+      <symbol id="i-chevron-down" viewBox="0 0 16 16"><path d="M4.5 6 8 9.5 11.5 6" /></symbol>
+      <symbol id="i-help" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" /><path d="M6.25 6.3a1.8 1.8 0 0 1 3.5.55c0 1.2-1.75 1.45-1.75 2.6" /><circle cx="8" cy="11.4" r=".2" /></symbol>
+      <symbol id="i-keyboard" viewBox="0 0 16 16"><rect x="1.5" y="4" width="13" height="8.5" rx="1.5" /><path d="M4.25 6.75h.01M6.75 6.75h.01M9.25 6.75h.01M11.75 6.75h.01M5 9.75h6" /></symbol>
+      <symbol id="i-chords" viewBox="0 0 16 16"><path d="M6 12V3.75l7-1.5v8.25" /><circle cx="4.5" cy="12" r="1.5" /><circle cx="11.5" cy="10.5" r="1.5" /></symbol>
+      <symbol id="i-note" viewBox="0 0 16 16"><path d="M7 12V2.75l4.5 1.5" /><circle cx="5.25" cy="12" r="1.75" /></symbol>
+      <symbol id="i-gauge" viewBox="0 0 16 16"><path d="M2.5 11.5a5.5 5.5 0 1 1 11 0M8 11.5l2.75-3.25" /></symbol>
+      <symbol id="i-pitch" viewBox="0 0 16 16"><path d="M5 2.5v11M2.75 4.75 5 2.5l2.25 2.25M11 13.5v-11M8.75 11.25 11 13.5l2.25-2.25" /></symbol>
+      <symbol id="i-mix" viewBox="0 0 16 16"><path d="M4 2.5v11M8 2.5v11M12 2.5v11M2.5 10h3M6.5 5h3M10.5 8h3" /></symbol>
+      <symbol id="i-tonic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" /><circle cx="8" cy="8" r="1.75" fill="currentColor" stroke="none" /></symbol>
+      <symbol id="i-speaker" viewBox="0 0 16 16"><path d="M2.5 6.25v3.5h2.25L8 12.5v-9L4.75 6.25z" /><path d="M10.75 5.75a3.25 3.25 0 0 1 0 4.5M12.75 3.75a6 6 0 0 1 0 8.5" /></symbol>
+      <symbol id="i-piano" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="1.5" /><path d="M6 13V9M10 13V9" /><path d="M5 3h2v6H5zM9 3h2v6H9z" fill="currentColor" stroke="none" /></symbol>
+      <symbol id="i-grid" viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1" /><rect x="9" y="2.5" width="4.5" height="4.5" rx="1" /><rect x="2.5" y="9" width="4.5" height="4.5" rx="1" /><rect x="9" y="9" width="4.5" height="4.5" rx="1" /></symbol>
+      <symbol id="i-contrast" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" /><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" fill="currentColor" stroke="none" /></symbol>
+      <symbol id="i-sun" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.75" /><path d="M8 1.5v1.25M8 13.25v1.25M1.5 8h1.25M13.25 8h1.25M3.4 3.4l.9.9M11.7 11.7l.9.9M3.4 12.6l.9-.9M11.7 4.3l.9-.9" /></symbol>
+      <symbol id="i-moon" viewBox="0 0 16 16"><path d="M13.25 9.75A5.5 5.5 0 0 1 6.25 2.75a5.5 5.5 0 1 0 7 7z" /></symbol>
+    </svg>
+
     <header class="top">
       <span class="brand">ByEar</span>
       <label class="btn file-btn" title="Open an audio file (or drop one anywhere)">
-        Open…
+        <svg class="i" aria-hidden="true"><use href="#i-folder" /></svg>Open…
         <input id="file" type="file" accept="audio/*" hidden />
       </label>
       <span id="file-name" class="file-name muted">No file</span>
       <span class="spacer"></span>
       <span id="ws-status" class="muted small ws-status"></span>
       <div class="group" role="group" aria-label="Workspace">
-        <button id="ws-export" class="small" title="Download this song's workspace as JSON">Export</button>
-        <button id="ws-import" class="small" title="Load a workspace JSON into the current song">Import</button>
-        <button id="ws-reset" class="small" title="Reset this song's loop, speed, pitch, chords and tonic">Reset</button>
+        <button id="ws-export" class="small" title="Download this song's workspace as JSON"><svg class="i" aria-hidden="true"><use href="#i-download" /></svg>Export</button>
+        <button id="ws-import" class="small" title="Load a workspace JSON into the current song"><svg class="i" aria-hidden="true"><use href="#i-upload" /></svg>Import</button>
+        <button id="ws-reset" class="small" title="Reset this song's loop, speed, pitch, chords and tonic"><svg class="i" aria-hidden="true"><use href="#i-reset" /></svg>Reset</button>
       </div>
       <input id="ws-import-file" type="file" accept=".json,application/json" hidden />
       <button id="theme" class="icon-btn" title="Theme"></button>
-      <button id="help-btn" class="icon-btn" title="Keyboard shortcuts (?)">?</button>
+      <button id="help-btn" class="icon-btn" title="Keyboard shortcuts (?)"><svg class="i" aria-hidden="true"><use href="#i-help" /></svg></button>
     </header>
 
     <div class="layout">
@@ -51,13 +80,13 @@
             <button id="stop" class="icon-btn" title="Stop (Esc)">
               <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="3.5" width="9" height="9" rx="1" /></svg>
             </button>
-            <span id="time" class="time mono">0:00.0 / 0:00.0</span>
+            <span id="time" class="time num">0:00.0 / 0:00.0</span>
             <div class="group" role="group" aria-label="Loop">
               <button id="set-a" title="Set A at playhead ([)">A</button>
               <button id="set-b" title="Set B at playhead (])">B</button>
-              <button id="loop" title="Toggle loop (L)">Loop</button>
+              <button id="loop" title="Toggle loop (L)"><svg class="i" aria-hidden="true"><use href="#i-repeat" /></svg>Loop</button>
             </div>
-            <span id="loop-info" class="mono muted small"></span>
+            <span id="loop-info" class="num muted small"></span>
             <span class="spacer"></span>
             <select id="preroll" class="small" title="Start this much before A when jumping to it">
               <option value="0">No pre-roll</option>
@@ -70,11 +99,11 @@
 
         <section class="panel">
           <div class="panel-head">
-            <span class="panel-title">Chords</span>
+            <span class="panel-title"><svg class="i" aria-hidden="true"><use href="#i-chords" /></svg>Chords</span>
             <form id="chord-form" class="chord-form">
               <input id="chord-input" placeholder="Am7, F#maj7, G/B…" autocomplete="off" />
-              <button type="submit">Add</button>
-              <button id="builder-toggle" type="button" title="Build a chord from parts, or by picking notes">Builder</button>
+              <button type="submit" class="primary"><svg class="i" aria-hidden="true"><use href="#i-plus" /></svg>Add</button>
+              <button id="builder-toggle" type="button" title="Build a chord from parts, or by picking notes"><svg class="i" aria-hidden="true"><use href="#i-sliders" /></svg>Builder</button>
               <label class="check" title="Click a chord to latch it: it is struck again each time the loop returns to A. Click it again to release.">
                 <input id="hold" type="checkbox" /> Hold
               </label>
@@ -91,23 +120,23 @@
               <label class="small field-inline">Inv <select id="b-inv"></select></label>
               <label class="small field-inline">Oct <select id="b-oct"></select></label>
               <span class="spacer"></span>
-              <span id="b-label" class="mono b-label"></span>
+              <span id="b-label" class="num b-label"></span>
               <button id="b-listen" type="button" class="icon-btn" title="Listen">
                 <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.8v10.4a.6.6 0 0 0 .9.5l8.2-5.2a.6.6 0 0 0 0-1L5.4 2.3a.6.6 0 0 0-.9.5z" /></svg>
               </button>
-              <button id="b-add" type="button">Add</button>
+              <button id="b-add" type="button" class="primary"><svg class="i" aria-hidden="true"><use href="#i-plus" /></svg>Add</button>
             </div>
             <div class="builder-row">
               <span class="row-head">Pick</span>
               <label class="check small"><input id="p-on" type="checkbox" /> Pick notes</label>
-              <span id="p-notes" class="mono small muted p-notes"></span>
+              <span id="p-notes" class="num small muted p-notes"></span>
               <span class="spacer"></span>
               <input id="p-name" type="text" size="12" placeholder="Name" autocomplete="off" title="Name (empty = suggested)" />
               <button id="p-listen" type="button" class="icon-btn" title="Listen">
                 <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.8v10.4a.6.6 0 0 0 .9.5l8.2-5.2a.6.6 0 0 0 0-1L5.4 2.3a.6.6 0 0 0-.9.5z" /></svg>
               </button>
-              <button id="p-add" type="button">Add</button>
-              <button id="p-clear" type="button">Clear</button>
+              <button id="p-add" type="button" class="primary"><svg class="i" aria-hidden="true"><use href="#i-plus" /></svg>Add</button>
+              <button id="p-clear" type="button"><svg class="i" aria-hidden="true"><use href="#i-eraser" /></svg>Clear</button>
             </div>
           </div>
           <div id="chords" class="chords"></div>
@@ -115,10 +144,10 @@
 
         <section class="panel" id="note-pad-panel">
           <div class="panel-head">
-            <span class="panel-title">Notes</span>
+            <span class="panel-title"><svg class="i" aria-hidden="true"><use href="#i-note" /></svg>Notes</span>
             <span id="kb-mode" class="small muted"></span>
             <span class="spacer"></span>
-            <button id="pad-toggle" class="small" title="Switch note view">Piano view</button>
+            <button id="pad-toggle" class="small" title="Switch note view"></button>
           </div>
           <div id="note-grid"></div>
           <div id="piano" hidden></div>
@@ -127,9 +156,9 @@
 
       <aside class="side">
         <section class="panel card">
-          <div class="panel-title">Playback</div>
+          <div class="panel-title"><svg class="i" aria-hidden="true"><use href="#i-gauge" /></svg>Playback</div>
           <div class="field">
-            <div class="field-head"><label for="speed">Speed</label><span id="speed-val" class="mono">100%</span></div>
+            <div class="field-head"><label for="speed">Speed</label><span id="speed-val" class="num">100%</span></div>
             <input id="speed" type="range" min="25" max="125" step="1" value="100" />
             <div class="presets">
               <button data-speed="100" class="small">100</button>
@@ -148,35 +177,35 @@
         </section>
 
         <section class="panel card">
-          <div class="panel-title">Pitch</div>
+          <div class="panel-title"><svg class="i" aria-hidden="true"><use href="#i-pitch" /></svg>Pitch</div>
           <div class="field">
-            <div class="field-head"><label for="semi">Transpose</label><span class="mono"><span id="semi-val">0</span> st</span></div>
+            <div class="field-head"><label for="semi">Transpose</label><span class="num"><span id="semi-val">0</span> st</span></div>
             <input id="semi" type="range" min="-12" max="12" step="1" value="0" />
           </div>
           <div class="field">
-            <div class="field-head"><label for="cents">Fine-tune</label><span class="mono"><span id="cents-val">0</span> ¢</span></div>
+            <div class="field-head"><label for="cents">Fine-tune</label><span class="num"><span id="cents-val">0</span> ¢</span></div>
             <input id="cents" type="range" min="-50" max="50" step="1" value="0" />
           </div>
         </section>
 
         <section class="panel card">
-          <div class="panel-title">Mix</div>
+          <div class="panel-title"><svg class="i" aria-hidden="true"><use href="#i-mix" /></svg>Mix</div>
           <div class="field">
-            <div class="field-head"><label for="rec-vol">Recording</label><span id="rec-vol-val" class="mono">80%</span></div>
+            <div class="field-head"><label for="rec-vol">Recording</label><span id="rec-vol-val" class="num">80%</span></div>
             <input id="rec-vol" type="range" min="0" max="100" value="80" />
           </div>
           <div class="field">
-            <div class="field-head"><label for="tone-vol">Tones</label><span id="tone-vol-val" class="mono">120%</span></div>
+            <div class="field-head"><label for="tone-vol">Tones</label><span id="tone-vol-val" class="num">120%</span></div>
             <input id="tone-vol" type="range" min="0" max="200" value="120" />
           </div>
           <div class="field">
-            <div class="field-head"><label for="drone-vol">Drone</label><span id="drone-vol-val" class="mono">30%</span></div>
+            <div class="field-head"><label for="drone-vol">Drone</label><span id="drone-vol-val" class="num">30%</span></div>
             <input id="drone-vol" type="range" min="0" max="100" value="30" />
           </div>
         </section>
 
         <section class="panel card">
-          <div class="panel-title">Tonic</div>
+          <div class="panel-title"><svg class="i" aria-hidden="true"><use href="#i-tonic" /></svg>Tonic</div>
           <div class="field-row">
             <select id="tonic" title="Tonic of this song (saved with the song)">
               <option value="">—</option>
@@ -191,7 +220,7 @@
         </section>
 
         <section class="panel card">
-          <div class="panel-title">Sound <span id="sample-status" class="muted small status"></span></div>
+          <div class="panel-title"><svg class="i" aria-hidden="true"><use href="#i-speaker" /></svg>Sound <span id="sample-status" class="muted small status"></span></div>
           <select id="instrument"></select>
           <div class="field-row">
             <label class="check"><input id="strum" type="checkbox" /> Strum</label>
@@ -204,8 +233,8 @@
     <dialog id="help" class="help">
       <div class="help-body">
       <div class="help-head">
-        <span class="panel-title">Keyboard shortcuts</span>
-        <form method="dialog"><button class="icon-btn" title="Close (Esc)">×</button></form>
+        <span class="panel-title"><svg class="i" aria-hidden="true"><use href="#i-keyboard" /></svg>Keyboard shortcuts</span>
+        <form method="dialog"><button class="icon-btn" title="Close (Esc)"><svg class="i" aria-hidden="true"><use href="#i-x" /></svg></button></form>
       </div>
       <div class="help-cols">
         <dl>

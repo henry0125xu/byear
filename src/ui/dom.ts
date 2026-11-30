@@ -1,5 +1,8 @@
 export const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
+/** Markup for an icon from the sprite at the top of index.html (`<symbol id="i-<name>">`). */
+export const icon = (name: string) => `<svg class="i" aria-hidden="true"><use href="#i-${name}" /></svg>`;
+
 /** m:ss.s (or more digits). */
 export function fmt(t: number, digits = 1): string {
   const m = Math.floor(t / 60);
