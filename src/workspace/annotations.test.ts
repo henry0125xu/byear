@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clampTime, insertAnnotation, moveAnnotation, newId, pinTime, removeAnnotation, spans, updateAnnotation } from "./annotations";
+import { clampTime, insertAnnotation, moveAnnotation, newId, pinTime, placeChord, removeAnnotation, spans, updateAnnotation } from "./annotations";
 import type { Annotation } from "./workspace";
 
 const m = (id: string, time: number, label = id): Annotation => ({ id, time, type: "marker", label });
@@ -55,5 +55,28 @@ describe("spans (Decision #10)", () => {
       ["a2", 30],
     ]);
     expect(spans(list, "chord", 30).map(({ end }) => end)).toEqual([30]);
+  });
+});
+
+describe("placeChord (Decision #17)", () => {
+  const base: Annotation[] = [m("a1", 0), { id: "a2", time: 4, type: "chord", symbol: "Am7" }];
+
+  it("adds a copy of the chord in time order", () => {
+    const voicing = [48, 52, 55];
+    const r = placeChord(base, { symbol: "C(add9)", voicing }, 2);
+    expect(r.id).toBe("a3");
+    expect(r.list[1]).toEqual({ id: "a3", time: 2, type: "chord", symbol: "C(add9)", voicing: [48, 52, 55] });
+    voicing.push(60);
+    expect((r.list[1] as { voicing: number[] }).voicing).toHaveLength(3); // not shared with the button
+  });
+
+  it("replaces a chord pinned at the same time, keeping its id", () => {
+    const r = placeChord(base, { symbol: "C" }, 4);
+    expect(r.id).toBe("a2");
+    expect(r.list).toEqual([base[0], { id: "a2", time: 4, type: "chord", symbol: "C" }]);
+  });
+
+  it("does not replace a marker at that time", () => {
+    expect(placeChord(base, { symbol: "C" }, 0).list.map((a) => a.type)).toEqual(["marker", "chord", "chord"]);
   });
 });

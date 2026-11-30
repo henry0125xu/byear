@@ -20,6 +20,10 @@ export interface ChordPanel {
   /** Plays notes for 2 s with the current strum setting (builder preview). */
   preview(notes: number[]): void;
   entries(): ChordEntry[];
+  /** The chord button pressed most recently (by mouse or key), for `P`; null if none yet. */
+  lastPlayed(): ChordEntry | null;
+  /** Called on Shift+click on a chord button: pin it to the timeline (v0.3) instead of playing it. */
+  onPin: (entry: ChordEntry) => void;
   /** Replaces all chord buttons without notifying (restoring a workspace). Unusable entries are skipped. */
   applyEntries(entries: ChordEntry[]): void;
 }
@@ -42,6 +46,8 @@ export function setupChordPanel(
 ): ChordPanel {
   const chords: Button[] = [];
   const buttons: HTMLElement[] = [];
+  /** A copy, so it can still be pinned after its button is removed. */
+  let last: ChordEntry | null = null;
 
   /** A builder voicing is played as built; a symbol follows the sound (guitar or piano voicing). */
   function notesOf(b: Button): number[] {
@@ -69,6 +75,7 @@ export function setupChordPanel(
   function press(index: number): HeldNotes | null {
     const b = chords[index];
     if (!b) return null;
+    last = { ...b.entry };
     if (hold.enabled) {
       hold.toggle(index, b);
       return null;
@@ -107,6 +114,7 @@ export function setupChordPanel(
         btn.append(idx, b.entry.symbol, del);
         btn.addEventListener("pointerdown", (e) => {
           if (e.target === del) return;
+          if (e.shiftKey) return panel.onPin({ ...b.entry });
           const held = press(i);
           if (held) releaseOnPointerUp(held);
         });
@@ -140,14 +148,17 @@ export function setupChordPanel(
     add({ symbol });
   });
 
-  return {
+  const panel: ChordPanel = {
     press,
     add,
     preview: (notes) => void playNotes(notes, { duration: 2 }),
     entries: () => chords.map((b) => ({ ...b.entry })),
+    lastPlayed: () => last && { ...last },
+    onPin: () => {},
     applyEntries(entries) {
       hold.unlatch();
       chords.length = 0;
+      last = null;
       for (const e of entries) {
         const b = toButton(e);
         if (b) chords.push(b);
@@ -155,4 +166,5 @@ export function setupChordPanel(
       render();
     },
   };
+  return panel;
 }

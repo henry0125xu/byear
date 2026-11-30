@@ -143,6 +143,12 @@ export function setupShortcuts(transport: Transport, chords: ChordPanel, pad: No
         e.preventDefault(); // keep the "m" out of the label input that opens
         notebook.addMarker();
         break;
+      case "p":
+      case "P": {
+        const chord = chords.lastPlayed();
+        if (chord) notebook.pinChord(chord);
+        break;
+      }
       case "Enter":
         transport.jumpToLoopStart();
         break;

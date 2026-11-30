@@ -50,3 +50,25 @@ export function spans<K extends Annotation["type"]>(
   const of = list.filter((a): a is Extract<Annotation, { type: K }> => a.type === type);
   return of.map((a, i) => ({ a, end: i + 1 < of.length ? of[i + 1].time : duration }));
 }
+
+/** Chord annotations closer than this are at the same time. */
+const SAME_TIME = 0.0005;
+
+/**
+ * Pins a chord at `time` (Decision #17). A chord already pinned at that time is
+ * replaced (keeping its id), so pinning a better guess at A corrects it.
+ * Returns the new list and the id of the pinned annotation.
+ */
+export function placeChord(
+  list: readonly Annotation[],
+  chord: { symbol: string; voicing?: number[] },
+  time: number,
+): { list: Annotation[]; id: string } {
+  const pinned = { symbol: chord.symbol, ...(chord.voicing ? { voicing: [...chord.voicing] } : {}) };
+  const same = list.find((a) => a.type === "chord" && Math.abs(a.time - time) < SAME_TIME);
+  if (same) {
+    return { list: list.map((a) => (a === same ? { id: a.id, time: a.time, type: "chord", ...pinned } : a)), id: same.id };
+  }
+  const id = newId(list);
+  return { list: insertAnnotation(list, { id, time, type: "chord", ...pinned }), id };
+}

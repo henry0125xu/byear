@@ -1,21 +1,25 @@
 import type { Player } from "../audio/player";
+import { parseChord } from "../music/chords";
 import {
   clampTime,
   insertAnnotation,
   moveAnnotation,
   newId,
   pinTime,
+  placeChord,
   removeAnnotation,
   spans,
   updateAnnotation,
 } from "../workspace/annotations";
-import { MAX_ANNOTATIONS, type Annotation } from "../workspace/workspace";
+import { MAX_ANNOTATIONS, type Annotation, type ChordEntry } from "../workspace/workspace";
 import { workspaceChanged } from "./changes";
 import { $, fmt } from "./dom";
 
 export interface Notebook {
   /** `M`: adds a marker at A (loop on) or the playhead, and opens its label for typing. */
   addMarker(): void;
+  /** `P` / Shift+click a chord button: pins a copy of the chord at A (loop on) or the playhead. */
+  pinChord(chord: ChordEntry): void;
   /** Delete key: removes the selected annotation. False if none is selected. */
   deleteSelected(): boolean;
   /** Alt+←/→: moves the selected annotation. False if none is selected. */
@@ -27,18 +31,24 @@ export interface Notebook {
 }
 
 const DRAG_THRESHOLD_PX = 4;
-/** Two presses on the same annotation within this time rename it (the lane is rebuilt on each press, so "dblclick" can't be used). */
+/** Two presses on the same annotation within this time edit it (the lane is rebuilt on each press, so "dblclick" can't be used). */
 const DOUBLE_PRESS_MS = 400;
 
+/** Lane rows, top to bottom. Each item spans to the next one of its type. */
+const ROWS = ["marker", "chord"] as const;
+
+const textOf = (a: Annotation) => (a.type === "marker" ? a.label : a.type === "chord" ? a.symbol : a.text);
+
 /**
- * Annotations (v0.3, Decisions #16–19). Step 1: markers in the lane above the
- * waveform. Click seeks and selects, drag moves, double-click renames.
+ * Annotations (v0.3, Decisions #16–19), shown in the lane above the waveform:
+ * markers on the top row, chords below. Click seeks and selects, drag moves,
+ * double press edits.
  */
 export function setupNotebook(player: Player, onMarks: (times: number[]) => void): Notebook {
   const lane = $("lane");
   let list: Annotation[] = [];
   let selected: string | null = null;
-  /** The annotation being renamed; `isNew` removes it on cancel. */
+  /** The annotation being edited; `isNew` removes it on cancel. */
   let editing: { id: string; isNew: boolean } | null = null;
 
   const changed = () => {
@@ -52,41 +62,58 @@ export function setupNotebook(player: Player, onMarks: (times: number[]) => void
     onMarks(list.filter((a) => a.type === "marker").map((a) => a.time));
     if (!d) return;
     const sorted = [...list].sort((x, y) => x.time - y.time); // a drag can leave `list` out of order
-    for (const { a, end } of spans(sorted, "marker", d)) {
-      const el = document.createElement("div");
-      el.className = "ann marker";
-      el.classList.toggle("selected", a.id === selected);
-      el.style.left = `${(a.time / d) * 100}%`;
-      el.style.width = `${(Math.max(0, end - a.time) / d) * 100}%`;
-      const flag = document.createElement("span");
-      flag.className = "flag";
-      flag.textContent = a.label;
-      flag.title = `${a.label} · ${fmt(a.time, 2)}`;
-      flag.dataset.id = a.id;
-      el.append(flag);
-      if (editing?.id === a.id) {
-        const input = editor(a);
-        input.classList.toggle("flip", a.time / d > 0.75); // open leftwards near the end
-        el.append(input);
+    for (const type of ROWS) {
+      for (const { a, end } of spans(sorted, type, d)) {
+        const el = document.createElement("div");
+        el.className = `ann ann-${type}`; // prefixed: a bare "chord" would pick up the chord button style
+        el.classList.toggle("selected", a.id === selected);
+        el.style.left = `${(a.time / d) * 100}%`;
+        el.style.width = `${(Math.max(0, end - a.time) / d) * 100}%`;
+        const flag = document.createElement("span");
+        flag.className = "flag";
+        flag.textContent = textOf(a);
+        flag.title = `${textOf(a)} · ${fmt(a.time, 2)}`;
+        flag.dataset.id = a.id;
+        el.append(flag);
+        if (editing?.id === a.id) {
+          const input = editor(a);
+          input.classList.toggle("flip", a.time / d > 0.75); // open leftwards near the end
+          el.append(input);
+        }
+        lane.append(el);
       }
-      lane.append(el);
     }
   }
 
-  function editor(a: Extract<Annotation, { type: "marker" }>): HTMLInputElement {
+  /**
+   * New text for an annotation, or null if it isn't acceptable. A chord without a
+   * voicing must parse; a builder chord's name is only a label (as on its button).
+   */
+  function validate(a: Annotation, text: string): Partial<Annotation> | null {
+    if (!text) return null;
+    if (a.type === "marker") return { label: text };
+    if (a.type === "chord") return a.voicing || parseChord(text) ? { symbol: text } : null;
+    return { text };
+  }
+
+  function editor(a: Annotation): HTMLInputElement {
     const input = document.createElement("input");
     input.className = "ann-edit";
     input.maxLength = 40;
-    input.placeholder = "Section name";
-    input.value = editing?.isNew ? "" : a.label;
+    input.placeholder = a.type === "marker" ? "Section name" : a.type === "chord" ? "Chord" : "Note";
+    input.value = editing?.isNew ? "" : textOf(a);
     let done = false;
     const finish = (commit: boolean) => {
       if (done || !editing) return;
-      done = true;
       const { id, isNew } = editing;
+      const patch = commit ? validate(a, input.value.trim()) : null;
+      if (commit && !patch && input.value.trim() && document.activeElement === input) {
+        input.classList.add("invalid"); // Enter on a bad chord: keep editing
+        return;
+      }
+      done = true;
       editing = null;
-      const label = input.value.trim();
-      if (commit && label) list = updateAnnotation(list, id, { label });
+      if (patch) list = updateAnnotation(list, id, patch);
       else if (isNew) list = removeAnnotation(list, id);
       else return render();
       changed();
@@ -98,6 +125,7 @@ export function setupNotebook(player: Player, onMarks: (times: number[]) => void
         finish(e.key === "Enter");
       }
     });
+    input.addEventListener("input", () => input.classList.remove("invalid"));
     input.addEventListener("blur", () => finish(true));
     requestAnimationFrame(() => {
       input.focus();
@@ -117,7 +145,7 @@ export function setupNotebook(player: Player, onMarks: (times: number[]) => void
     return clampTime(((clientX - r.left) / r.width) * player.duration, player.duration);
   };
 
-  // ---- pointer: click seeks and selects, drag moves, double-click renames ----
+  // ---- pointer: click seeks and selects, drag moves, double press edits ----
   let drag: { id: string; startX: number; moved: boolean } | null = null;
   let lastPress = { id: "", at: 0 };
 
@@ -168,13 +196,22 @@ export function setupNotebook(player: Player, onMarks: (times: number[]) => void
   lane.addEventListener("pointerup", endDrag);
   lane.addEventListener("pointercancel", endDrag);
 
+  const full = () => !player.duration || editing !== null || list.length >= MAX_ANNOTATIONS;
+  const here = () => pinTime(player.loop, player.currentTime, player.duration);
+
   return {
     addMarker() {
-      const d = player.duration;
-      if (!d || editing || list.length >= MAX_ANNOTATIONS) return;
+      if (full()) return;
       const id = newId(list);
-      list = insertAnnotation(list, { id, time: pinTime(player.loop, player.currentTime, d), type: "marker", label: "" });
+      list = insertAnnotation(list, { id, time: here(), type: "marker", label: "" });
       startEdit(id, true);
+    },
+    pinChord(chord) {
+      if (full()) return;
+      const r = placeChord(list, chord, here());
+      list = r.list;
+      selected = r.id;
+      changed();
     },
     deleteSelected() {
       if (!selected || !list.some((a) => a.id === selected)) return false;

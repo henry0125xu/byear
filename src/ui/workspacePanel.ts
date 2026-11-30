@@ -87,7 +87,7 @@ export function setupWorkspace(
 
   $("ws-reset").addEventListener("click", () => {
     if (!current) return say("Open an audio file first");
-    if (!confirm("Reset this song's loop, speed, pitch, chords, tonic and markers?")) return;
+    if (!confirm("Reset this song's loop, speed, pitch, chords, tonic and annotations?")) return;
     clearTimeout(saveTimer);
     apply(defaultWorkspace(current.name, current.duration));
     save();
