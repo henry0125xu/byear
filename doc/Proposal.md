@@ -327,6 +327,10 @@ All of the questions below were decided on 2026-11-27. Items marked ★ affect v
 | 17 | **Adding annotations** (v0.3) | Command mode only: `M` adds a marker (asks for a label), `N` a text note, `P` pins the last chord played; Shift+click on a chord button also pins it. The time is loop A when the loop is on (the loop is usually the chord being checked), otherwise the playhead (`player.currentTime`). |
 | 18 | **Annotation display** (v0.3) | A narrow lane directly above the waveform, on the same full-song scale. **No zoom in v0.3**: crowded labels are hidden, precise placement is done with nudge keys and read in the chart. A **Chart** panel below the waveform (above Chords) lists everything in time order: markers as section headings, chords as chips, notes as small text; the current chord is highlighted while playing. Zoom moves to Later. |
 | 19 | **Editing and navigating annotations** (v0.3) | Click (lane or chart) seeks there and selects it; Shift+click loops from it to the next annotation of the same kind (or the end). Drag in the lane moves it; double-click edits; Delete removes the selected one; Alt+←/→ nudges it by 50 ms. `,` / `.` jump to the previous / next annotation. No undo in v0.3. |
+| 20 | **Display mode scope** (v0.4, decided 2026-11-30) | Global, not per song: Fixed / Movable and its options live in localStorage (`byear.display`). Options: in Movable, show the absolute name alongside (`vi7 (Am7)`); in Fixed, single notes as letters or fixed-do syllables (C = Do), with a ♯/♭ toggle. `V` toggles Fixed / Movable (command mode). A song with no tonic shows absolute names in Movable, with a hint to set the tonic. |
+| 21 | **What follows the display mode** (v0.4) | Display only: chord buttons, chart chips, lane chord flags, note grid and piano labels. Everything typed or stored stays absolute (Data Independent of Display): the chord input, the builder, annotation editing and the workspace. Tooltips always include the absolute name. Typing Roman numerals or solfege is not in v0.4 (Later). |
+| 22 | **Roman numeral derivation** (v0.4) | Root: semitones from the tonic → the table in [Tonal Modes](#tonal-modes). Quality from the parsed intervals: minor third + diminished fifth → lower case with `°` (`m7b5` → `ø7`, `dim7` → `°7`); minor third → lower case; major third + augmented fifth → upper case with `+`; anything else (major, sus, power chords) upper case. The rest of the typed suffix follows, without the quality marker (`Am7` → `vi7`, `Cmaj7` → `Imaj7`, `Asus4` → `VIsus4`). Slash bass as solfege (`G/B` → `V/Ti`). Builder names that don't parse (`Cm7(9)`) use the same rules on their text; note-list names are shown as they are. |
+| 23 | **Frequency focus** (v0.4) | On the recording only (never the test tones or the drone). Off / Bass / Mid / Treble presets, plus Band: a band-pass about an octave wide whose centre is set with a slider (log scale, roughly 80 Hz–8 kHz). Filter values are tuned by ear. Not saved: every app start and file open begins at Off, like the drone. `F` cycles Off → Bass → Mid → Treble → Band (command mode). |
 
 ---
 
@@ -370,9 +374,17 @@ Steps (Decisions #16–19; each one is tried before it is committed). All done 2
 - Solfege and Roman numeral display, with optional absolute names alongside
 - Frequency focus
 
+Steps (Decisions #20–23; each one is tried before it is committed):
+
+1. `src/music/degrees.ts`, pure and tested: solfege for a note, Roman numeral for a chord symbol (Decision #22), note labels for Fixed (letters / fixed do, ♯/♭); the examples in [Tonal Modes](#tonal-modes) as tests
+2. Display settings (in the Tonic card) and `V`; chord buttons, chart, lane, note grid and piano follow the mode
+3. Frequency focus: filter after the player output, presets and Band slider, `F`
+4. Help dialog, README and CLAUDE.md
+
 ## Later
 
 - Player UX conveniences (requested and done 2026-11-30): with the loop off, Stop and the end of the file return to where the last Play or jump started (with the loop on, Stop still goes to A); Home / End; `-` `=` `0` for speed in command mode; double-click the waveform to play from there. More may follow.
+- Typing chords as Roman numerals or solfege in Movable mode (e.g. `bVII` with tonic A adds `G`)
 - Waveform and annotation lane zoom (e.g., zoom to the loop)
 - Guitar fretboard view (click a fret to play, show chord shapes)
 - Per-section tonics (tonic-change markers on the timeline)

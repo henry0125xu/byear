@@ -43,6 +43,7 @@ npm run build      # tsc + vite build → dist/
 Only pure logic is tested; sound quality and UI are judged by the user.
 
 - [src/music/chords.test.ts](src/music/chords.test.ts): every symbol in Decision #4, slash and 6/9 handling, voicing shapes.
+- [src/music/degrees.test.ts](src/music/degrees.test.ts): the Tonal Modes examples from the proposal, Roman numeral quality and suffix rules, solfege, note labels per display option.
 - [src/workspace/workspace.test.ts](src/workspace/workspace.test.ts) and [src/workspace/annotations.test.ts](src/workspace/annotations.test.ts): workspace repair (annotations included), pin time, insert / move / replace, spans, current chord, `,` `.` targets, chart sections.
 - [src/audio/engine.test.ts](src/audio/engine.test.ts): drives `PlaybackEngine` in 128-frame quanta with a click track, for all three engines: playhead vs. audible clicks, first-pass loop resync, pre-roll, end of file, engine switch. Tolerances come from measured values; if a change makes one fail, find out why before loosening it.
 - `tsconfig.json` has `"types": []` so Node types stay out of app code; test files that need Node add `/// <reference types="node" />`.
@@ -78,6 +79,7 @@ Only pure logic is tested; sound quality and UI are judged by the user.
 | [src/audio/stretch.ts](src/audio/stretch.ts) | `Stretcher` interface; `RubberBandStretcher` (R2 / R3 HQ) and `SoundTouchStretcher`. Engine choice in localStorage `byear.engine` |
 | [src/audio/drone.ts](src/audio/drone.ts) | `Drone`: synth tonic drone (triangle + sine an octave down, low-passed, tonic in octave 3, optional fifth), fades in/out, `detuneCents` follows the recording |
 | [src/audio/tones.ts](src/audio/tones.ts) | `Tones`: smplr instruments (`INSTRUMENTS`: piano, electric pianos via `ElectricPiano`, several guitar sounds) → `volume` gain (0–2) → limiter (`output`). Choice in localStorage `byear.instrument` |
+| [src/music/degrees.ts](src/music/degrees.ts) | Tonal modes (v0.4, Decisions #20–22): `romanNumeral`, `solfege`, `chordLabel` / `noteLabel` from `DisplayOptions`. Display only, never stored. Pure, tested |
 | [src/music/chords.ts](src/music/chords.ts) | `parseChord`, `pianoVoicing`, `guitarVoicing` |
 | [src/ui/waveform.ts](src/ui/waveform.ts) | Canvas waveform: click to seek, drag to make a loop, drag edges to adjust |
 | [src/ui/noteGrid.ts](src/ui/noteGrid.ts) | Default low-key note picker (octave rows × 12 boxes, 4 octaves visible) |
@@ -134,4 +136,4 @@ v0.3 Notebook (Decisions #16–19) is done (2026-11-30): markers, pinned chords 
 
 Player UX (2026-11-30, after v0.3): Stop / end of file return to where play started (loop off), Home / End, `-` `=` `0` speed keys (command mode), double-click the waveform to play from there.
 
-Next: v0.4 Function (Fixed / Movable display, solfege and Roman numerals, frequency focus), not planned in detail yet. The user tries each step before it is committed.
+Next: v0.4 Function, planned 2026-11-30 (Decisions #20–23 and the four steps under the v0.4 roadmap in Proposal.md). Not started. The user tries each step before it is committed.
