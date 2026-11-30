@@ -72,3 +72,44 @@ export function placeChord(
   const id = newId(list);
   return { list: insertAnnotation(list, { id, time, type: "chord", ...pinned }), id };
 }
+
+/** The id of the last annotation of `type` at or before `time` (the one whose span holds it), or null. */
+export function currentOf(list: readonly Annotation[], type: Annotation["type"], time: number): string | null {
+  let id: string | null = null;
+  for (const a of list) {
+    if (a.time > time) break;
+    if (a.type === type) id = a.id;
+  }
+  return id;
+}
+
+/** Within this many seconds after an annotation, "previous" skips back past it (like a DAW's back button). */
+export const PREV_GRACE = 0.5;
+
+/** The annotation to jump to from `now` with `,` (-1) or `.` (+1); null if there is none. */
+export function adjacent(list: readonly Annotation[], now: number, dir: -1 | 1): Annotation | null {
+  if (dir > 0) return list.find((a) => a.time > now + 0.001) ?? null;
+  for (let i = list.length - 1; i >= 0; i--) if (list[i].time < now - PREV_GRACE) return list[i];
+  return null;
+}
+
+export interface ChartSection {
+  /** null for anything before the first marker. */
+  marker: Extract<Annotation, { type: "marker" }> | null;
+  /** Chords and notes in this section, in time order. */
+  items: Annotation[];
+}
+
+/** The chart: one section per marker, plus a leading one for items before the first marker (only if any). */
+export function chartSections(list: readonly Annotation[]): ChartSection[] {
+  const out: ChartSection[] = [];
+  let cur: ChartSection | null = null;
+  for (const a of list) {
+    if (a.type === "marker") out.push((cur = { marker: a, items: [] }));
+    else {
+      if (!cur) out.push((cur = { marker: null, items: [] }));
+      cur.items.push(a);
+    }
+  }
+  return out;
+}

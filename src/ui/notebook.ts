@@ -1,7 +1,10 @@
 import type { Player } from "../audio/player";
 import { parseChord } from "../music/chords";
 import {
+  adjacent,
+  chartSections,
   clampTime,
+  currentOf,
   insertAnnotation,
   moveAnnotation,
   newId,
@@ -27,6 +30,8 @@ export interface Notebook {
   /** Alt+←/→: moves the selected annotation. False if none is selected. */
   nudgeSelected(delta: number): boolean;
   deselect(): void;
+  /** `,` / `.`: seeks to the previous / next annotation of any type and selects it. */
+  jump(dir: -1 | 1): void;
   entries(): Annotation[];
   /** Replaces all annotations without notifying (restoring a workspace). */
   applyEntries(list: Annotation[]): void;
@@ -42,15 +47,28 @@ const DOUBLE_PRESS_MS = 400;
  */
 const ROWS = ["marker", "chord", "note"] as const;
 
+export interface NotebookHooks {
+  /** Marker times to draw on the waveform. */
+  onMarks(times: number[]): void;
+  /** Shift+click: loop this range and jump to its start. */
+  onLoop(a: number, b: number): void;
+}
+
+/** Shorter spans than this can't be looped. */
+const MIN_LOOP = 0.05;
+
 const textOf = (a: Annotation) => (a.type === "marker" ? a.label : a.type === "chord" ? a.symbol : a.text);
 
 /**
- * Annotations (v0.3, Decisions #16–19), shown in the lane above the waveform:
- * markers on the top row, chords below, then notes. Click seeks and selects, drag moves,
- * double press edits.
+ * Annotations (v0.3, Decisions #16–19), shown twice: in the lane above the
+ * waveform (markers on the top row, chords below, then notes) and in the chart
+ * panel (sections by marker, chords as chips, notes as lines). In both, click
+ * seeks and selects, Shift+click loops to the next of its type, double press
+ * edits; the lane also drags. The chord and section at the playhead are marked current.
  */
-export function setupNotebook(player: Player, onMarks: (times: number[]) => void): Notebook {
+export function setupNotebook(player: Player, hooks: NotebookHooks): Notebook {
   const lane = $("lane");
+  const chart = $("chart");
   let list: Annotation[] = [];
   let selected: string | null = null;
   /** The annotation being edited; `isNew` removes it on cancel. */
@@ -65,9 +83,11 @@ export function setupNotebook(player: Player, onMarks: (times: number[]) => void
     const d = player.duration;
     lane.replaceChildren();
     lane.classList.toggle("has-notes", list.some((a) => a.type === "note"));
-    onMarks(list.filter((a) => a.type === "marker").map((a) => a.time));
-    if (!d) return;
+    hooks.onMarks(list.filter((a) => a.type === "marker").map((a) => a.time));
     const sorted = [...list].sort((x, y) => x.time - y.time); // a drag can leave `list` out of order
+    renderChart(sorted);
+    current = { chord: null, marker: null };
+    if (!d) return;
     for (const type of ROWS) {
       for (const { a, end } of spans(sorted, type, d)) {
         const el = document.createElement("div");
@@ -89,6 +109,100 @@ export function setupNotebook(player: Player, onMarks: (times: number[]) => void
         lane.append(el);
       }
     }
+  }
+
+  function renderChart(sorted: Annotation[]): void {
+    chart.replaceChildren(
+      ...chartSections(sorted).map(({ marker, items }) => {
+        const sec = document.createElement("div");
+        sec.className = "sec";
+        if (marker) {
+          const head = document.createElement("div");
+          head.className = "sec-head";
+          head.dataset.id = marker.id;
+          head.classList.toggle("selected", marker.id === selected);
+          head.title = "Click: jump · Shift+click: loop this section · double-click: rename";
+          const name = document.createElement("span");
+          name.textContent = marker.label;
+          const time = document.createElement("span");
+          time.className = "num sec-time";
+          time.textContent = fmt(marker.time);
+          head.append(name, time);
+          sec.append(head);
+        }
+        if (items.length) {
+          const body = document.createElement("div");
+          body.className = "sec-body";
+          for (const a of items) {
+            const el = document.createElement("span");
+            el.className = a.type === "chord" ? "chip" : "cnote";
+            el.classList.toggle("custom", a.type === "chord" && !!a.voicing);
+            el.classList.toggle("selected", a.id === selected);
+            el.dataset.id = a.id;
+            el.textContent = textOf(a);
+            el.title = fmt(a.time, 2);
+            body.append(el);
+          }
+          sec.append(body);
+        }
+        return sec;
+      }),
+    );
+  }
+
+  let lastPress = { id: "", at: 0 };
+
+  // ---- the chord and section at the playhead ----
+  let current: { chord: string | null; marker: string | null } = { chord: null, marker: null };
+
+  function markCurrent(): void {
+    const t = player.currentTime;
+    const next = { chord: currentOf(list, "chord", t), marker: currentOf(list, "marker", t) };
+    if (!player.duration || (next.chord === current.chord && next.marker === current.marker)) return;
+    current = next;
+    for (const el of lane.querySelectorAll<HTMLElement>(".flag")) {
+      el.parentElement!.classList.toggle("current", el.dataset.id === current.chord || el.dataset.id === current.marker);
+    }
+    let chip: HTMLElement | null = null;
+    for (const el of chart.querySelectorAll<HTMLElement>("[data-id]")) {
+      const on = el.dataset.id === current.chord || el.dataset.id === current.marker;
+      el.classList.toggle("current", on);
+      if (on && el.classList.contains("chip")) chip = el;
+    }
+    if (chip && player.playing) keepVisible(chip);
+  }
+
+  /** Scrolls the chart (only the chart, not the page) so `el` is in view. */
+  function keepVisible(el: HTMLElement): void {
+    const c = chart.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    if (r.top < c.top) chart.scrollTop -= c.top - r.top + 6;
+    else if (r.bottom > c.bottom) chart.scrollTop += r.bottom - c.bottom + 6;
+  }
+
+  /** Shift+click: loops from `id` to the next annotation of its type (or the end). */
+  function loopFrom(id: string): void {
+    const a = list.find((x) => x.id === id);
+    if (!a) return;
+    const span = spans(list, a.type, player.duration).find((s) => s.a.id === id);
+    if (span && span.end - a.time >= MIN_LOOP) hooks.onLoop(a.time, span.end);
+  }
+
+  /** A press on an annotation in the lane or the chart; true if it was handled without a drag. */
+  function pressed(id: string, e: PointerEvent): boolean {
+    if (lastPress.id === id && e.timeStamp - lastPress.at < DOUBLE_PRESS_MS) {
+      lastPress = { id: "", at: 0 };
+      startEdit(id, false);
+      return true;
+    }
+    lastPress = { id, at: e.timeStamp };
+    selected = id;
+    if (e.shiftKey) {
+      render();
+      loopFrom(id);
+      return true;
+    }
+    return false;
   }
 
   /**
@@ -154,7 +268,6 @@ export function setupNotebook(player: Player, onMarks: (times: number[]) => void
 
   // ---- pointer: click seeks and selects, drag moves, double press edits ----
   let drag: { id: string; startX: number; moved: boolean } | null = null;
-  let lastPress = { id: "", at: 0 };
 
   lane.addEventListener("pointerdown", (e) => {
     if (editing) return; // the editor's blur commits it
@@ -167,15 +280,22 @@ export function setupNotebook(player: Player, onMarks: (times: number[]) => void
       return;
     }
     e.preventDefault(); // no text selection while dragging
-    if (lastPress.id === id && e.timeStamp - lastPress.at < DOUBLE_PRESS_MS) {
-      lastPress = { id: "", at: 0 };
-      return startEdit(id, false);
-    }
-    lastPress = { id, at: e.timeStamp };
+    if (pressed(id, e)) return;
     lane.setPointerCapture(e.pointerId);
     drag = { id, startX: e.clientX, moved: false };
-    selected = id;
     render();
+  });
+
+  // The chart: no dragging, otherwise like the lane.
+  chart.addEventListener("pointerdown", (e) => {
+    if (editing) return;
+    const id = (e.target as HTMLElement).closest<HTMLElement>("[data-id]")?.dataset.id;
+    if (!id) return;
+    e.preventDefault();
+    if (pressed(id, e)) return;
+    render();
+    const a = list.find((x) => x.id === id);
+    if (a) player.seek(a.time);
   });
 
   lane.addEventListener("pointermove", (e) => {
@@ -215,6 +335,11 @@ export function setupNotebook(player: Player, onMarks: (times: number[]) => void
     startEdit(id, true);
   }
 
+  (function frame() {
+    if (!drag) markCurrent();
+    requestAnimationFrame(frame);
+  })();
+
   return {
     addMarker: () => addText("marker"),
     addNote: () => addText("note"),
@@ -243,6 +368,14 @@ export function setupNotebook(player: Player, onMarks: (times: number[]) => void
     deselect() {
       if (!selected) return;
       selected = null;
+      render();
+    },
+    jump(dir) {
+      if (editing) return;
+      const a = adjacent(list, player.currentTime, dir);
+      if (!a) return;
+      selected = a.id;
+      player.seek(a.time);
       render();
     },
     entries: () => list.map((a) => ({ ...a })),

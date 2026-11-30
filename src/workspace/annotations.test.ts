@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clampTime, insertAnnotation, moveAnnotation, newId, pinTime, placeChord, removeAnnotation, spans, updateAnnotation } from "./annotations";
+import { adjacent, chartSections, clampTime, currentOf, insertAnnotation, moveAnnotation, newId, pinTime, placeChord, removeAnnotation, spans, updateAnnotation } from "./annotations";
 import type { Annotation } from "./workspace";
 
 const m = (id: string, time: number, label = id): Annotation => ({ id, time, type: "marker", label });
@@ -78,5 +78,40 @@ describe("placeChord (Decision #17)", () => {
 
   it("does not replace a marker at that time", () => {
     expect(placeChord(base, { symbol: "C" }, 0).list.map((a) => a.type)).toEqual(["marker", "chord", "chord"]);
+  });
+});
+
+describe("chart helpers", () => {
+  const c = (id: string, time: number, symbol = "C"): Annotation => ({ id, time, type: "chord", symbol });
+  const n = (id: string, time: number): Annotation => ({ id, time, type: "note", text: id });
+  const list: Annotation[] = [c("c0", 1), m("m1", 2, "Verse"), c("c1", 2), n("n1", 3), c("c2", 5), m("m2", 8, "Chorus")];
+
+  it("currentOf finds the span holding a time", () => {
+    expect(currentOf(list, "chord", 0.5)).toBeNull();
+    expect(currentOf(list, "chord", 1)).toBe("c0");
+    expect(currentOf(list, "chord", 4.99)).toBe("c1");
+    expect(currentOf(list, "chord", 9)).toBe("c2");
+    expect(currentOf(list, "chord", 10)).toBe("c2"); // the very end
+    expect(currentOf(list, "marker", 7)).toBe("m1");
+  });
+
+  it("adjacent jumps to the next and previous annotation of any type", () => {
+    expect(adjacent(list, 0, 1)?.id).toBe("c0");
+    expect(adjacent(list, 2, 1)?.id).toBe("n1"); // not the ones at the current time
+    expect(adjacent(list, 8, 1)).toBeNull();
+    expect(adjacent(list, 4, -1)?.id).toBe("n1");
+    expect(adjacent(list, 3.3, -1)?.id).toBe("c1"); // just after n1: skip back past it
+    expect(adjacent(list, 1.2, -1)).toBeNull();
+  });
+
+  it("chartSections groups by marker, with a leading section only if needed", () => {
+    const s = chartSections(list);
+    expect(s.map((x) => [x.marker?.label ?? null, ids(x.items)])).toEqual([
+      [null, ["c0"]],
+      ["Verse", ["c1", "n1", "c2"]],
+      ["Chorus", []],
+    ]);
+    expect(chartSections([m("m1", 0)]).length).toBe(1);
+    expect(chartSections([])).toEqual([]);
   });
 });

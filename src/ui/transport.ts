@@ -19,6 +19,8 @@ export interface Transport {
   seekBy(seconds: number): void;
   /** Redraws the play and loop buttons from the player's state. */
   refresh(): void;
+  /** Loops a..b and jumps to A (with pre-roll), e.g. Shift+click on an annotation. */
+  loopRange(a: number, b: number): void;
   /** Marker times to draw on the waveform. */
   setMarks(times: readonly number[]): void;
   /** Sets the loop without notifying (restoring a workspace). */
@@ -105,6 +107,13 @@ export function setupTransport(player: Player): Transport {
     refresh() {
       refreshPlay();
       refreshLoop();
+    },
+    loopRange(a, b) {
+      player.setLoop(a, b);
+      player.setLoopOn(true);
+      refreshLoop();
+      workspaceChanged();
+      player.seekToLoopStart();
     },
     setMarks(times) {
       marks = times;

@@ -41,7 +41,7 @@ const controls = setupControls(ctx, player, tones, drone, () => unlocked);
 const pad = setupNotePad(tones);
 const chords = setupChordPanel(ctx, player, tones, pad, () => controls.strum);
 setupBuilder(chords, pad);
-const notebook = setupNotebook(player, transport.setMarks);
+const notebook = setupNotebook(player, { onMarks: transport.setMarks, onLoop: transport.loopRange });
 chords.onPin = notebook.pinChord;
 const workspace = setupWorkspace(transport, controls, chords, notebook);
 setupShortcuts(transport, chords, pad, notebook);
