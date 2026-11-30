@@ -101,7 +101,7 @@ Only pure logic is tested; sound quality and UI are judged by the user.
 - **Sliders paint their own fill.** The filled track comes from `--fill-from` / `--fill-to`, set by `paintRange` in controls.ts (`bindRange` and `setRange` both call it; ranges below 0 fill from the centre). A range set any other way must call it too. Double-click resets a range to its `value` attribute in index.html, so that attribute is the default.
 - **Volume in practice.** The user found the tones too quiet at gain 1.0, so the range is 0–200% (default 120%) with velocity 110. The tones end in a tanh soft saturator (`tanhCurve`), not a limiter: a limiter (−6 dB, 12:1) made everything above ~120% sound the same. Unity gain for quiet signals, never above ±1.
 
-## Status (as of 2026-11-27)
+## Status (as of 2026-11-30)
 
 The first commit is a playable prototype that covers most of v0.1.
 
@@ -119,6 +119,10 @@ User feedback (2026-11-27): SoundTouch at 50% sounded worse than YouTube → Rub
 
 - GitHub Pages deploy via Actions (2026-11-27)
 
-v0.1 is complete once the first Pages deploy is confirmed.
+v0.1 is complete once the first Pages deploy is confirmed (not yet checked; `gh` is not installed, so the user checks Actions on GitHub).
 
-Next: v0.2, planned 2026-11-27 (Decisions #12–15). Order: ~~split main.ts into modules~~ (done) → ~~workspace save~~ (done) → ~~tonic + drone~~ (done) → ~~computer keyboard mode~~ (done) → ~~hold mode~~ (done) → ~~chord builder~~ (done, awaiting user check). That completes v0.2.. The user tries each step before it is committed.
+v0.2 (Decisions #12–15) is done: main.ts split into modules, workspace save, tonic + drone, computer keyboard mode, hold mode, chord builder. The user accepted the builder as is (2026-11-27) and may want more builder features later.
+
+UI restyle (after v0.2): two-column layout (main + sidebar), Auto / Light / Dark theme toggle, shortcut help dialog (`?`).
+
+Next: v0.3 Notebook (timeline markers, chord annotations, text notes; jump to or loop an annotation; annotations in the workspace). Not planned in detail yet. The user tries each step before it is committed.
