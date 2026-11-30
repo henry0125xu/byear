@@ -356,7 +356,7 @@ All of the questions below were decided on 2026-11-27. Items marked ★ affect v
 - Click an annotation to jump there, or loop that section
 - Workspace save extended to annotations
 
-Steps (Decisions #16–19; each one is tried before it is committed):
+Steps (Decisions #16–19; each one is tried before it is committed). All done 2026-11-30:
 
 1. `annotations` in the workspace (optional field, default `[]`, no version bump) with repair and tests; the lane above the waveform; markers: `M`, click to jump, drag, rename, delete, nudge
 2. Chord annotations: `P` and Shift+click on a chord button, pinned at A or the playhead

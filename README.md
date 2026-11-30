@@ -15,7 +15,8 @@ Everything runs in the browser. Audio files are never uploaded.
 - **Hold mode:** latch a chord and it's struck again each time the loop returns to A
 - **Tonic drone:** set the song's tonic and play a soft drone under the recording
 - **Keyboard play mode:** `Tab` turns the computer keyboard into two octaves of notes
-- **Per-song workspace:** loop, speed, pitch, chords and tonic are saved automatically per file, with JSON export and import
+- **Notebook:** add section markers (`M`), pin the chord you just checked (`P`) and write notes (`N`) on the timeline; the Chart panel reads like a chord chart, highlights where you are, and Shift+click loops a section
+- **Per-song workspace:** loop, speed, pitch, chords, tonic and annotations are saved automatically per file, with JSON export and import
 - Light and dark themes; press `?` for the shortcut list
 
 Test tones and the drone follow the recording's transpose and fine-tune, so they stay in tune with what you hear. Chord and note names always stay in the original key.
@@ -27,7 +28,7 @@ Requires Node.js.
 ```sh
 npm install
 npm run dev      # http://localhost:5173
-npm test         # unit tests (chords, playback engine)
+npm test         # unit tests (chords, workspace and annotations, playback engine)
 npm run build    # output in dist/
 ```
 
