@@ -32,7 +32,7 @@ export interface Controls {
  * Sets `--fill-from` / `--fill-to` for the slider's filled track (style.css). Ranges that go below 0
  * (transpose, fine-tune) fill from the centre.
  */
-function paintRange(el: HTMLInputElement): void {
+export function paintRange(el: HTMLInputElement): void {
   const min = Number(el.min);
   const max = Number(el.max);
   const pct = (v: number) => `${((v - min) / (max - min)) * 100}%`;
@@ -42,13 +42,13 @@ function paintRange(el: HTMLInputElement): void {
   el.style.setProperty("--fill-to", pct(Math.max(zero, v)));
 }
 
+/** Speed shortcut step, in percent. */
+const SPEED_STEP = 5;
+
 /**
  * Calls `apply` now and on every change. User changes also notify the workspace if `perSong`.
  * Double-click resets the slider to its default (the `value` attribute in index.html).
  */
-/** Speed shortcut step, in percent. */
-const SPEED_STEP = 5;
-
 function bindRange(id: string, apply: (v: number) => void, perSong = false): HTMLInputElement {
   const el = $<HTMLInputElement>(id);
   const handler = () => {

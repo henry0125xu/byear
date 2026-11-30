@@ -429,6 +429,9 @@ kbd {
 .field select, .card > select { width: 100%; }
 .field-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .disp-mode { align-self: flex-start; }
+.focus-modes { display: flex; }
+.focus-modes > button { flex: 1; padding-left: 0; padding-right: 0; }
+#focus-band-row { margin-top: 4px; }
 .disp-mode > button { min-width: 64px; }
 .presets { display: flex; gap: 4px; margin-top: 2px; }
 .presets button { flex: 1; }

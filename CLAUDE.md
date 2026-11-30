@@ -78,6 +78,8 @@ Only pure logic is tested; sound quality and UI are judged by the user.
 | [src/audio/engine.ts](src/audio/engine.ts) | `PlaybackEngine` and `LoopSource` (own read head, wraps at A/B): transport, loop, pre-roll, stretcher. No DOM/worklet APIs, so Node can drive it |
 | [src/audio/protocol.ts](src/audio/protocol.ts) | Message types between `Player` and the worklet |
 | [src/audio/stretch.ts](src/audio/stretch.ts) | `Stretcher` interface; `RubberBandStretcher` (R2 / R3 HQ) and `SoundTouchStretcher`. Engine choice in localStorage `byear.engine` |
+| [src/audio/focus.ts](src/audio/focus.ts) | `Focus` (v0.4, Decision #23): between `Player.output` and the destination (the recording only). Off / Bass / Mid / Treble / Band, two biquads in series plus make-up gain, dry/wet crossfade on switches. Values tuned by ear |
+| [src/ui/focusPanel.ts](src/ui/focusPanel.ts) | `setupFocus`: Focus buttons and Band slider (log 80 Hz–8 kHz) in the Mix card, `F` cycles; reset to Off on every file open, never saved |
 | [src/audio/drone.ts](src/audio/drone.ts) | `Drone`: synth tonic drone (triangle + sine an octave down, low-passed, tonic in octave 3, optional fifth), fades in/out, `detuneCents` follows the recording |
 | [src/audio/tones.ts](src/audio/tones.ts) | `Tones`: smplr instruments (`INSTRUMENTS`: piano, electric pianos via `ElectricPiano`, several guitar sounds) → `volume` gain (0–2) → limiter (`output`). Choice in localStorage `byear.instrument` |
 | [src/music/degrees.ts](src/music/degrees.ts) | Tonal modes (v0.4, Decisions #20–22): `romanNumeral`, `solfege`, `chordLabel` / `noteLabel` from `DisplayOptions`. Display only, never stored. Pure, tested |

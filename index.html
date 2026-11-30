@@ -205,6 +205,19 @@
             <input id="rec-vol" type="range" min="0" max="100" value="80" />
           </div>
           <div class="field">
+            <div class="field-head"><span title="Filter the recording to hear one part (F)">Focus</span><span id="focus-val" class="num"></span></div>
+            <div class="group focus-modes" role="group" aria-label="Frequency focus" title="Filter the recording only (F)">
+              <button data-focus="off" class="small on">Off</button>
+              <button data-focus="bass" class="small" title="Below about 250 Hz">Bass</button>
+              <button data-focus="mid" class="small" title="About 300 Hz to 3 kHz">Mid</button>
+              <button data-focus="treble" class="small" title="Above about 2.5 kHz">Treble</button>
+              <button data-focus="band" class="small" title="About an octave around a centre you set">Band</button>
+            </div>
+            <div id="focus-band-row" hidden>
+              <input id="focus-band" type="range" min="0" max="1000" value="500" title="Band centre, 80 Hz to 8 kHz (double-click: 800 Hz)" />
+            </div>
+          </div>
+          <div class="field">
             <div class="field-head"><label for="tone-vol">Tones</label><span id="tone-vol-val" class="num">120%</span></div>
             <input id="tone-vol" type="range" min="0" max="200" value="120" />
           </div>
@@ -295,6 +308,7 @@
           <dt><kbd>Z</kbd> row, <kbd>Q</kbd> row</dt><dd>Notes (two octaves, tracker style)</dd>
           <dt><kbd>-</kbd> <kbd>=</kbd></dt><dd>Octave down / up</dd>
           <dt><kbd>Shift</kbd> + <kbd>1</kbd>–<kbd>9</kbd></dt><dd>Play chord</dd>
+          <dt><kbd>F</kbd></dt><dd>Frequency focus: Off / Bass / Mid / Treble / Band</dd>
           <dt class="help-group">Display</dt>
           <dt><kbd>V</kbd></dt><dd>Fixed / Movable (relative to the tonic)</dd>
           <dt class="help-group">Other</dt>

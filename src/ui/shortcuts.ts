@@ -3,6 +3,7 @@ import { DEFAULT_BASE, keyLabels, noteForCode, OCTAVE_DOWN, OCTAVE_UP, rangeName
 import type { ChordPanel } from "./chordPanel";
 import type { Controls } from "./controls";
 import { toggleDisplayMode } from "./display";
+import type { FocusPanel } from "./focusPanel";
 import { $ } from "./dom";
 import { helpOpen, toggleHelp } from "./help";
 import type { Notebook } from "./notebook";
@@ -24,6 +25,7 @@ export function setupShortcuts(
   chords: ChordPanel,
   pad: NotePad,
   notebook: Notebook,
+  focus: FocusPanel,
 ): void {
   // Don't leave buttons, checkboxes or selects focused, or Space would toggle them instead of playing.
   document.addEventListener("click", (e) => (e.target as HTMLElement).closest("button")?.blur());
@@ -145,6 +147,10 @@ export function setupShortcuts(
       case "l":
       case "L":
         transport.toggleLoop();
+        break;
+      case "f":
+      case "F":
+        focus.cycle();
         break;
       case "v":
       case "V":
