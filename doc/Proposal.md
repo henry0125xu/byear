@@ -374,7 +374,7 @@ Steps (Decisions #16–19; each one is tried before it is committed). All done 2
 - Solfege and Roman numeral display, with optional absolute names alongside
 - Frequency focus
 
-Steps (Decisions #20–23; each one is tried before it is committed):
+Steps (Decisions #20–23; each one is tried before it is committed). All done 2026-11-30:
 
 1. `src/music/degrees.ts`, pure and tested: solfege for a note, Roman numeral for a chord symbol (Decision #22), note labels for Fixed (letters / fixed do, ♯/♭); the examples in [Tonal Modes](#tonal-modes) as tests
 2. Display settings (in the Tonic card) and `V`; chord buttons, chart, lane, note grid and piano follow the mode

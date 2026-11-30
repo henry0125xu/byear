@@ -14,6 +14,8 @@ Everything runs in the browser. Audio files are never uploaded.
 - **Chords:** type a symbol (`Am7`, `F#maj7`, `G/B`), or build one from root, quality, tensions and inversion, or pick the notes by hand; keys `1`–`9` play them
 - **Hold mode:** latch a chord and it's struck again each time the loop returns to A
 - **Tonic drone:** set the song's tonic and play a soft drone under the recording
+- **Fixed / Movable display:** show chords and notes as absolute names (`Am7`, `C#4`) or relative to the tonic (`vi7`, `Do`), with the absolute name alongside if you like; `V` switches
+- **Frequency focus:** filter the recording to Bass, Mid, Treble or a band you sweep, to pick out one part; `F` cycles
 - **Keyboard play mode:** `Tab` turns the computer keyboard into two octaves of notes
 - **Notebook:** add section markers (`M`), pin the chord you just checked (`P`) and write notes (`N`) on the timeline; the Chart panel reads like a chord chart, highlights where you are, and Shift+click loops a section
 - **Per-song workspace:** loop, speed, pitch, chords, tonic and annotations are saved automatically per file, with JSON export and import
@@ -28,7 +30,7 @@ Requires Node.js.
 ```sh
 npm install
 npm run dev      # http://localhost:5173
-npm test         # unit tests (chords, workspace and annotations, playback engine)
+npm test         # unit tests (chords, tonal labels, workspace and annotations, playback engine)
 npm run build    # output in dist/
 ```
 
