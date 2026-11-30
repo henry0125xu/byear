@@ -1,6 +1,7 @@
 import type { HeldNotes } from "../audio/tones";
 import { DEFAULT_BASE, keyLabels, noteForCode, OCTAVE_DOWN, OCTAVE_UP, rangeName, shiftBase } from "../music/keyboard";
 import type { ChordPanel } from "./chordPanel";
+import type { Controls } from "./controls";
 import { $ } from "./dom";
 import { helpOpen, toggleHelp } from "./help";
 import type { Notebook } from "./notebook";
@@ -16,7 +17,13 @@ import { NUDGE, type Transport } from "./transport";
  *   - / = shift the octave, chords move to Shift+1–9.
  * Space, [ ], Enter, arrows, Esc and numpad 1–9 (chords) work in both.
  */
-export function setupShortcuts(transport: Transport, chords: ChordPanel, pad: NotePad, notebook: Notebook): void {
+export function setupShortcuts(
+  transport: Transport,
+  controls: Controls,
+  chords: ChordPanel,
+  pad: NotePad,
+  notebook: Notebook,
+): void {
   // Don't leave buttons, checkboxes or selects focused, or Space would toggle them instead of playing.
   document.addEventListener("click", (e) => (e.target as HTMLElement).closest("button")?.blur());
   document.addEventListener("change", (e) => {
@@ -163,6 +170,24 @@ export function setupShortcuts(transport: Transport, chords: ChordPanel, pad: No
         break;
       case "?":
         toggleHelp();
+        break;
+      case "Home":
+        e.preventDefault();
+        transport.seekTo(0);
+        break;
+      case "End":
+        e.preventDefault();
+        transport.seekTo(Infinity); // clamped to the end
+        break;
+      case "-":
+        controls.stepSpeed(-1);
+        break;
+      case "=":
+      case "+":
+        controls.stepSpeed(1);
+        break;
+      case "0":
+        controls.stepSpeed(0);
         break;
       case "ArrowLeft":
         e.preventDefault();

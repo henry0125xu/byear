@@ -44,7 +44,7 @@ setupBuilder(chords, pad);
 const notebook = setupNotebook(player, { onMarks: transport.setMarks, onLoop: transport.loopRange });
 chords.onPin = notebook.pinChord;
 const workspace = setupWorkspace(transport, controls, chords, notebook);
-setupShortcuts(transport, chords, pad, notebook);
+setupShortcuts(transport, controls, chords, pad, notebook);
 setupFileInput(ctx, (buffer, file) => {
   player.load(buffer);
   transport.setBuffer(buffer);

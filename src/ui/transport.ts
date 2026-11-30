@@ -17,6 +17,8 @@ export interface Transport {
   nudgeLoop(edge: "a" | "b", delta: number): void;
   jumpToLoopStart(): void;
   seekBy(seconds: number): void;
+  /** Home / End. */
+  seekTo(seconds: number): void;
   /** Redraws the play and loop buttons from the player's state. */
   refresh(): void;
   /** Loops a..b and jumps to A (with pre-roll), e.g. Shift+click on an annotation. */
@@ -31,6 +33,12 @@ export interface Transport {
 export function setupTransport(player: Player): Transport {
   const waveform = new Waveform($<HTMLCanvasElement>("wave"), {
     onSeek: (t) => player.seek(t),
+    onPlayAt: (t) => {
+      player.seek(t);
+      if (player.playing) return;
+      player.play();
+      refreshPlay();
+    },
     onLoopChange: (a, b) => {
       player.setLoop(a, b);
       player.setLoopOn(true);
@@ -103,6 +111,9 @@ export function setupTransport(player: Player): Transport {
     },
     seekBy(seconds) {
       player.seek(player.currentTime + seconds);
+    },
+    seekTo(seconds) {
+      player.seek(seconds);
     },
     refresh() {
       refreshPlay();

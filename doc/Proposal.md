@@ -372,7 +372,7 @@ Steps (Decisions #16–19; each one is tried before it is committed). All done 2
 
 ## Later
 
-- Player UX conveniences (requested 2026-11-30, details to discuss), e.g. Stop returns to where playback started (today Stop goes to A, or the file start without a loop)
+- Player UX conveniences (requested and done 2026-11-30): with the loop off, Stop and the end of the file return to where the last Play or jump started (with the loop on, Stop still goes to A); Home / End; `-` `=` `0` for speed in command mode; double-click the waveform to play from there. More may follow.
 - Waveform and annotation lane zoom (e.g., zoom to the loop)
 - Guitar fretboard view (click a fret to play, show chord shapes)
 - Per-section tonics (tonic-change markers on the timeline)

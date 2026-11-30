@@ -63,6 +63,7 @@ export class Player {
         break;
       case "ended":
         this._playing = false;
+        this.seek(this.returnPoint); // ready to play the same stretch again
         this.onEnded();
         break;
       case "engine":
@@ -81,6 +82,7 @@ export class Player {
     const transfer = right === left ? [left.buffer] : [left.buffer, right.buffer];
     this.post({ type: "load", left, right, sampleRate: buffer.sampleRate }, transfer);
     this.setSnap(0);
+    this.startPos = 0;
   }
 
   get buffer(): AudioBuffer | null {
@@ -113,8 +115,16 @@ export class Player {
   }
 
   // ---- transport ----
+  /** Where the last Play or jump started (Stop with the loop off and the end of the file return here). */
+  private startPos = 0;
+  /** `startPos`, or the file start if that is at the very end (it would end again at once). */
+  private get returnPoint(): number {
+    return this.startPos < this.duration - 0.5 ? this.startPos : 0;
+  }
+
   play(): void {
     if (!this._buffer) return;
+    if (!this._playing) this.startPos = this.currentTime;
     this.post({ type: "play" });
     this._playing = true;
     // Resume extrapolating from the paused position, starting with the next render.
@@ -124,13 +134,21 @@ export class Player {
     this.post({ type: "pause" });
     this._playing = false;
   }
+  /** With the loop on: back to A (with pre-roll). Otherwise back to where the last Play or jump started. */
   stop(): void {
+    if (!this._loop.on) {
+      this.pause();
+      this.seek(this.returnPoint);
+      return;
+    }
     this.post({ type: "stop" });
     this._playing = false;
-    this.setSnap(this._loop.on ? this.loopStart : 0);
+    this.setSnap(this.loopStart);
   }
+  /** A jump: also becomes the point Stop returns to. */
   seek(seconds: number): void {
     const t = Math.max(0, Math.min(this.duration, seconds));
+    this.startPos = t;
     this.post({ type: "seek", time: t });
     this.setSnap(t);
   }

@@ -3,6 +3,8 @@ const DRAG_THRESHOLD_PX = 4;
 
 export interface WaveformCallbacks {
   onSeek(seconds: number): void;
+  /** Double-click: play from there. */
+  onPlayAt(seconds: number): void;
   onLoopChange(a: number, b: number): void;
 }
 
@@ -101,6 +103,10 @@ export class Waveform {
         if (Math.abs(e.clientX - drag.startX) > DRAG_THRESHOLD_PX) drag.moved = true;
         if (drag.moved) this.cb.onLoopChange(drag.anchor, t);
       }
+    });
+
+    this.canvas.addEventListener("dblclick", (e) => {
+      if (this.state.duration) this.cb.onPlayAt(this.xToTime(e.clientX));
     });
 
     this.canvas.addEventListener("pointerup", (e) => {

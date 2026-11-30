@@ -21,6 +21,8 @@ export interface Controls {
   song(): SongControls;
   /** Sets the per-song sliders without notifying (restoring a workspace). */
   applySong(values: SongControls): void;
+  /** `-` / `=`: speed down / up to the next multiple of 5%; `0` (dir 0): back to 100%. */
+  stepSpeed(dir: -1 | 0 | 1): void;
   /** Starts loading the current sound's samples, showing progress next to the select. */
   loadInstrument(): void;
 }
@@ -43,6 +45,9 @@ function paintRange(el: HTMLInputElement): void {
  * Calls `apply` now and on every change. User changes also notify the workspace if `perSong`.
  * Double-click resets the slider to its default (the `value` attribute in index.html).
  */
+/** Speed shortcut step, in percent. */
+const SPEED_STEP = 5;
+
 function bindRange(id: string, apply: (v: number) => void, perSong = false): HTMLInputElement {
   const el = $<HTMLInputElement>(id);
   const handler = () => {
@@ -216,6 +221,14 @@ export function setupControls(
       setRange(semiEl, semitones, applySemi);
       setRange(centsEl, cents, applyCents);
       applyTonic(tonic);
+    },
+    stepSpeed(dir) {
+      const v = Number(speedEl.value);
+      const next = dir === 0 ? 100 : dir > 0 ? Math.floor(v / SPEED_STEP) * SPEED_STEP + SPEED_STEP : Math.ceil(v / SPEED_STEP) * SPEED_STEP - SPEED_STEP;
+      const clamped = Math.min(Number(speedEl.max), Math.max(Number(speedEl.min), next));
+      if (clamped === v) return;
+      setRange(speedEl, clamped, applySpeed);
+      workspaceChanged();
     },
     loadInstrument,
   };

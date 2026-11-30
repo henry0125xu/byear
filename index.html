@@ -79,7 +79,7 @@
               <svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.8v10.4a.6.6 0 0 0 .9.5l8.2-5.2a.6.6 0 0 0 0-1L5.4 2.3a.6.6 0 0 0-.9.5z" /></svg>
               <svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="2.5" width="3" height="11" rx=".8" /><rect x="9.5" y="2.5" width="3" height="11" rx=".8" /></svg>
             </button>
-            <button id="stop" class="icon-btn" title="Stop (Esc)">
+            <button id="stop" class="icon-btn" title="Stop (Esc): back to where play started, or to A with the loop on">
               <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="3.5" width="9" height="9" rx="1" /></svg>
             </button>
             <span id="time" class="time num">0:00.0 / 0:00.0</span>
@@ -250,8 +250,11 @@
         <dl>
           <dt class="help-group">Transport</dt>
           <dt><kbd>Space</kbd></dt><dd>Play / pause</dd>
-          <dt><kbd>Esc</kbd></dt><dd>Stop</dd>
+          <dt><kbd>Esc</kbd></dt><dd>Stop: back to where play started (A with the loop on)</dd>
           <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Seek 2 s</dd>
+          <dt><kbd>Home</kbd> <kbd>End</kbd></dt><dd>Go to the start / end</dd>
+          <dt><kbd>-</kbd> <kbd>=</kbd> <kbd>0</kbd></dt><dd>Speed −5% / +5% / 100% (command mode)</dd>
+          <dt>Double-click waveform</dt><dd>Play from there</dd>
           <dt class="help-group">Loop</dt>
           <dt><kbd>[</kbd> <kbd>]</kbd></dt><dd>Set A / B at playhead</dd>
           <dt><kbd>L</kbd></dt><dd>Loop on / off</dd>
