@@ -4,148 +4,239 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>ByEar</title>
+    <script>
+      // Set the theme before first paint (see src/ui/theme.ts).
+      (function () {
+        var pref = localStorage.getItem("byear.theme");
+        var dark = pref === "dark" || (pref !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+      })();
+    </script>
   </head>
   <body>
     <header class="top">
-      <h1>ByEar</h1>
-      <label class="file-btn">
-        Open audio…
+      <span class="brand">ByEar</span>
+      <label class="btn file-btn" title="Open an audio file (or drop one anywhere)">
+        Open…
         <input id="file" type="file" accept="audio/*" hidden />
       </label>
-      <span id="file-name" class="muted">Drop an audio file anywhere</span>
+      <span id="file-name" class="file-name muted">No file</span>
       <span class="spacer"></span>
-      <span id="ws-status" class="muted small"></span>
-      <button id="ws-export" class="small" title="Download this song's workspace as JSON">Export</button>
-      <button id="ws-import" class="small" title="Load a workspace JSON into the current song">Import</button>
-      <button id="ws-reset" class="small" title="Reset this song's loop, speed, pitch, chords and tonic">Reset</button>
+      <span id="ws-status" class="muted small ws-status"></span>
+      <div class="group" role="group" aria-label="Workspace">
+        <button id="ws-export" class="small" title="Download this song's workspace as JSON">Export</button>
+        <button id="ws-import" class="small" title="Load a workspace JSON into the current song">Import</button>
+        <button id="ws-reset" class="small" title="Reset this song's loop, speed, pitch, chords and tonic">Reset</button>
+      </div>
       <input id="ws-import-file" type="file" accept=".json,application/json" hidden />
+      <button id="theme" class="icon-btn" title="Theme"></button>
+      <button id="help-btn" class="icon-btn" title="Keyboard shortcuts (?)">?</button>
     </header>
 
-    <section class="panel">
-      <canvas id="wave"></canvas>
-      <div class="transport">
-        <button id="play" title="Play / Pause (Space)">▶</button>
-        <button id="stop" title="Stop (Esc)">■</button>
-        <span id="time" class="mono">0:00.0 / 0:00.0</span>
-        <span class="sep"></span>
-        <button id="set-a" title="Set A at playhead ([)">A</button>
-        <button id="set-b" title="Set B at playhead (])">B</button>
-        <button id="loop" title="Toggle loop (L)">Loop</button>
-        <select id="preroll" class="small" title="Start this much before A when jumping to it">
-          <option value="0">No pre-roll</option>
-          <option value="0.5">Pre-roll 0.5 s</option>
-          <option value="1">Pre-roll 1 s</option>
-          <option value="2">Pre-roll 2 s</option>
-        </select>
-        <span id="loop-info" class="mono muted"></span>
-      </div>
-    </section>
+    <div class="layout">
+      <main class="main">
+        <section class="panel">
+          <div class="wave-wrap" id="wave-wrap">
+            <canvas id="wave"></canvas>
+            <label class="wave-empty" for="file">
+              <span>Drop an audio file here</span>
+              <span class="muted small">or click to open</span>
+            </label>
+          </div>
+          <div class="transport">
+            <button id="play" class="icon-btn play" title="Play / Pause (Space)">
+              <svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.8v10.4a.6.6 0 0 0 .9.5l8.2-5.2a.6.6 0 0 0 0-1L5.4 2.3a.6.6 0 0 0-.9.5z" /></svg>
+              <svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="2.5" width="3" height="11" rx=".8" /><rect x="9.5" y="2.5" width="3" height="11" rx=".8" /></svg>
+            </button>
+            <button id="stop" class="icon-btn" title="Stop (Esc)">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="3.5" width="9" height="9" rx="1" /></svg>
+            </button>
+            <span id="time" class="time mono">0:00.0 / 0:00.0</span>
+            <div class="group" role="group" aria-label="Loop">
+              <button id="set-a" title="Set A at playhead ([)">A</button>
+              <button id="set-b" title="Set B at playhead (])">B</button>
+              <button id="loop" title="Toggle loop (L)">Loop</button>
+            </div>
+            <span id="loop-info" class="mono muted small"></span>
+            <span class="spacer"></span>
+            <select id="preroll" class="small" title="Start this much before A when jumping to it">
+              <option value="0">No pre-roll</option>
+              <option value="0.5">Pre-roll 0.5 s</option>
+              <option value="1">Pre-roll 1 s</option>
+              <option value="2">Pre-roll 2 s</option>
+            </select>
+          </div>
+        </section>
 
-    <section class="panel controls">
-      <div class="ctl">
-        <label>Speed <span id="speed-val" class="mono">100%</span></label>
-        <input id="speed" type="range" min="25" max="125" step="1" value="100" />
-        <div class="presets">
-          <button data-speed="100">100</button>
-          <button data-speed="75">75</button>
-          <button data-speed="50">50</button>
-        </div>
-        <select id="engine" class="small" title="Time-stretch engine">
-          <option value="rubberband-hq">Rubber Band HQ</option>
-          <option value="rubberband">Rubber Band (lighter)</option>
-          <option value="soundtouch">SoundTouch</option>
-        </select>
-        <span id="engine-status" class="muted small"></span>
-      </div>
-      <div class="ctl">
-        <label>Transpose <span id="semi-val" class="mono">0</span> st</label>
-        <input id="semi" type="range" min="-12" max="12" step="1" value="0" />
-      </div>
-      <div class="ctl">
-        <label>Fine-tune <span id="cents-val" class="mono">0</span> ¢</label>
-        <input id="cents" type="range" min="-50" max="50" step="1" value="0" />
-      </div>
-      <div class="ctl">
-        <label>Recording vol</label>
-        <input id="rec-vol" type="range" min="0" max="100" value="80" />
-      </div>
-      <div class="ctl">
-        <label>Tone vol <span id="tone-vol-val" class="mono">120%</span></label>
-        <input id="tone-vol" type="range" min="0" max="200" value="120" />
-      </div>
-      <div class="ctl">
-        <label>Tonic</label>
-        <select id="tonic" title="Tonic of this song (saved with the song)">
-          <option value="">—</option>
-          <option>C</option><option>C#</option><option>Db</option><option>D</option><option>D#</option>
-          <option>Eb</option><option>E</option><option>F</option><option>F#</option><option>Gb</option>
-          <option>G</option><option>G#</option><option>Ab</option><option>A</option><option>A#</option>
-          <option>Bb</option><option>B</option>
-        </select>
-        <label class="inline"><input id="drone" type="checkbox" disabled /> Drone</label>
-        <label class="inline"><input id="drone-fifth" type="checkbox" /> +5th</label>
-      </div>
-      <div class="ctl">
-        <label>Drone vol <span id="drone-vol-val" class="mono">30%</span></label>
-        <input id="drone-vol" type="range" min="0" max="100" value="30" />
-      </div>
-      <div class="ctl">
-        <label>Sound</label>
-        <select id="instrument"></select>
-        <label class="inline"><input id="strum" type="checkbox" /> Strum</label>
-        <label class="inline" title="Released notes ring on, like a sustain pedal"><input id="sustain" type="checkbox" /> Sustain</label>
-        <span id="sample-status" class="muted small"></span>
-      </div>
-    </section>
+        <section class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Chords</span>
+            <form id="chord-form" class="chord-form">
+              <input id="chord-input" placeholder="Am7, F#maj7, G/B…" autocomplete="off" />
+              <button type="submit">Add</button>
+              <button id="builder-toggle" type="button" title="Build a chord from parts, or by picking notes">Builder</button>
+              <label class="check" title="Click a chord to latch it: it is struck again each time the loop returns to A. Click it again to release.">
+                <input id="hold" type="checkbox" /> Hold
+              </label>
+              <span id="chord-error" class="error small"></span>
+            </form>
+          </div>
+          <div id="builder" class="builder" hidden>
+            <div class="builder-row">
+              <span class="row-head">Build</span>
+              <select id="b-root" title="Root"></select>
+              <select id="b-triad" title="Quality"></select>
+              <select id="b-seventh" title="6th / 7th"></select>
+              <span id="b-ext" class="ext" title="Tensions"></span>
+              <label class="small field-inline">Inv <select id="b-inv"></select></label>
+              <label class="small field-inline">Oct <select id="b-oct"></select></label>
+              <span class="spacer"></span>
+              <span id="b-label" class="mono b-label"></span>
+              <button id="b-listen" type="button" class="icon-btn" title="Listen">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.8v10.4a.6.6 0 0 0 .9.5l8.2-5.2a.6.6 0 0 0 0-1L5.4 2.3a.6.6 0 0 0-.9.5z" /></svg>
+              </button>
+              <button id="b-add" type="button">Add</button>
+            </div>
+            <div class="builder-row">
+              <span class="row-head">Pick</span>
+              <label class="check small"><input id="p-on" type="checkbox" /> Pick notes</label>
+              <span id="p-notes" class="mono small muted p-notes"></span>
+              <span class="spacer"></span>
+              <input id="p-name" type="text" size="12" placeholder="Name" autocomplete="off" title="Name (empty = suggested)" />
+              <button id="p-listen" type="button" class="icon-btn" title="Listen">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.8v10.4a.6.6 0 0 0 .9.5l8.2-5.2a.6.6 0 0 0 0-1L5.4 2.3a.6.6 0 0 0-.9.5z" /></svg>
+              </button>
+              <button id="p-add" type="button">Add</button>
+              <button id="p-clear" type="button">Clear</button>
+            </div>
+          </div>
+          <div id="chords" class="chords"></div>
+        </section>
 
-    <section class="panel">
-      <form id="chord-form" class="chord-form">
-        <input id="chord-input" placeholder="Chord, e.g. Am7, F#maj7, G/B" autocomplete="off" />
-        <button type="submit">Add</button>
-        <label class="inline" title="Click a chord to latch it: it is struck again each time the loop returns to A. Click it again to release.">
-          <input id="hold" type="checkbox" /> Hold
-        </label>
-        <button id="builder-toggle" type="button" class="small" title="Build a chord from parts, or by picking notes">Builder</button>
-        <span id="chord-error" class="error small"></span>
-      </form>
-      <div id="builder" class="builder" hidden>
-        <div class="builder-row">
-          <span class="muted small row-head">Build</span>
-          <select id="b-root" title="Root"></select>
-          <select id="b-triad" title="Quality"></select>
-          <select id="b-seventh" title="6th / 7th"></select>
-          <span id="b-ext" class="ext" title="Tensions"></span>
-          <label class="small">Inv <select id="b-inv"></select></label>
-          <label class="small">Oct <select id="b-oct"></select></label>
-          <span id="b-label" class="mono b-label"></span>
-          <button id="b-listen" type="button" title="Listen">▶</button>
-          <button id="b-add" type="button">Add</button>
-        </div>
-        <div class="builder-row">
-          <span class="muted small row-head">Pick</span>
-          <label class="inline small"><input id="p-on" type="checkbox" /> Pick notes</label>
-          <span id="p-notes" class="mono small muted p-notes"></span>
-          <input id="p-name" type="text" size="12" placeholder="Name" autocomplete="off" title="Name (empty = suggested)" />
-          <button id="p-listen" type="button" title="Listen">▶</button>
-          <button id="p-add" type="button">Add</button>
-          <button id="p-clear" type="button">Clear</button>
-        </div>
-      </div>
-      <div id="chords" class="chords"></div>
-    </section>
+        <section class="panel" id="note-pad-panel">
+          <div class="panel-head">
+            <span class="panel-title">Notes</span>
+            <span id="kb-mode" class="small muted"></span>
+            <span class="spacer"></span>
+            <button id="pad-toggle" class="small" title="Switch note view">Piano view</button>
+          </div>
+          <div id="note-grid"></div>
+          <div id="piano" hidden></div>
+        </section>
+      </main>
 
-    <section class="panel" id="note-pad-panel">
-      <div class="pad-head">
-        <span class="muted small">Notes <span id="kb-mode" class="small">· Tab: play with keyboard</span></span>
-        <button id="pad-toggle" class="small" title="Switch note view">Piano view</button>
-      </div>
-      <div id="note-grid"></div>
-      <div id="piano" hidden></div>
-    </section>
+      <aside class="side">
+        <section class="panel card">
+          <div class="panel-title">Playback</div>
+          <div class="field">
+            <div class="field-head"><label for="speed">Speed</label><span id="speed-val" class="mono">100%</span></div>
+            <input id="speed" type="range" min="25" max="125" step="1" value="100" />
+            <div class="presets">
+              <button data-speed="100" class="small">100</button>
+              <button data-speed="75" class="small">75</button>
+              <button data-speed="50" class="small">50</button>
+            </div>
+          </div>
+          <div class="field">
+            <div class="field-head"><label for="engine">Engine</label><span id="engine-status" class="muted small"></span></div>
+            <select id="engine" title="Time-stretch engine">
+              <option value="rubberband-hq">Rubber Band HQ</option>
+              <option value="rubberband">Rubber Band (lighter)</option>
+              <option value="soundtouch">SoundTouch</option>
+            </select>
+          </div>
+        </section>
 
-    <footer class="muted small">
-      Space play/pause · Esc stop · [ ] set A/B · L loop · Enter jump to A · ←/→ seek 2s · Shift+←/→ move A · Ctrl+←/→ move B · 1–9 hold chord · Tab keyboard play mode (Z and Q rows, -/= octave, Shift+1–9 chords)
-    </footer>
+        <section class="panel card">
+          <div class="panel-title">Pitch</div>
+          <div class="field">
+            <div class="field-head"><label for="semi">Transpose</label><span class="mono"><span id="semi-val">0</span> st</span></div>
+            <input id="semi" type="range" min="-12" max="12" step="1" value="0" />
+          </div>
+          <div class="field">
+            <div class="field-head"><label for="cents">Fine-tune</label><span class="mono"><span id="cents-val">0</span> ¢</span></div>
+            <input id="cents" type="range" min="-50" max="50" step="1" value="0" />
+          </div>
+        </section>
+
+        <section class="panel card">
+          <div class="panel-title">Mix</div>
+          <div class="field">
+            <div class="field-head"><label for="rec-vol">Recording</label><span id="rec-vol-val" class="mono">80%</span></div>
+            <input id="rec-vol" type="range" min="0" max="100" value="80" />
+          </div>
+          <div class="field">
+            <div class="field-head"><label for="tone-vol">Tones</label><span id="tone-vol-val" class="mono">120%</span></div>
+            <input id="tone-vol" type="range" min="0" max="200" value="120" />
+          </div>
+          <div class="field">
+            <div class="field-head"><label for="drone-vol">Drone</label><span id="drone-vol-val" class="mono">30%</span></div>
+            <input id="drone-vol" type="range" min="0" max="100" value="30" />
+          </div>
+        </section>
+
+        <section class="panel card">
+          <div class="panel-title">Tonic</div>
+          <div class="field-row">
+            <select id="tonic" title="Tonic of this song (saved with the song)">
+              <option value="">—</option>
+              <option>C</option><option>C#</option><option>Db</option><option>D</option><option>D#</option>
+              <option>Eb</option><option>E</option><option>F</option><option>F#</option><option>Gb</option>
+              <option>G</option><option>G#</option><option>Ab</option><option>A</option><option>A#</option>
+              <option>Bb</option><option>B</option>
+            </select>
+            <label class="check"><input id="drone" type="checkbox" disabled /> Drone</label>
+            <label class="check"><input id="drone-fifth" type="checkbox" /> +5th</label>
+          </div>
+        </section>
+
+        <section class="panel card">
+          <div class="panel-title">Sound <span id="sample-status" class="muted small status"></span></div>
+          <select id="instrument"></select>
+          <div class="field-row">
+            <label class="check"><input id="strum" type="checkbox" /> Strum</label>
+            <label class="check" title="Released notes ring on, like a sustain pedal"><input id="sustain" type="checkbox" /> Sustain</label>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <dialog id="help" class="help">
+      <div class="help-body">
+      <div class="help-head">
+        <span class="panel-title">Keyboard shortcuts</span>
+        <form method="dialog"><button class="icon-btn" title="Close (Esc)">×</button></form>
+      </div>
+      <div class="help-cols">
+        <dl>
+          <dt class="help-group">Transport</dt>
+          <dt><kbd>Space</kbd></dt><dd>Play / pause</dd>
+          <dt><kbd>Esc</kbd></dt><dd>Stop</dd>
+          <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Seek 2 s</dd>
+          <dt class="help-group">Loop</dt>
+          <dt><kbd>[</kbd> <kbd>]</kbd></dt><dd>Set A / B at playhead</dd>
+          <dt><kbd>L</kbd></dt><dd>Loop on / off</dd>
+          <dt><kbd>Enter</kbd></dt><dd>Jump to A (with pre-roll)</dd>
+          <dt><kbd>Shift</kbd> + <kbd>←</kbd> <kbd>→</kbd></dt><dd>Move A by 50 ms</dd>
+          <dt><kbd>Ctrl</kbd> + <kbd>←</kbd> <kbd>→</kbd></dt><dd>Move B by 50 ms</dd>
+          <dt>Drag on waveform</dt><dd>Make a loop; drag its edges to adjust</dd>
+        </dl>
+        <dl>
+          <dt class="help-group">Chords</dt>
+          <dt><kbd>1</kbd>–<kbd>9</kbd></dt><dd>Play chord while held (command mode)</dd>
+          <dt>Numpad <kbd>1</kbd>–<kbd>9</kbd></dt><dd>Play chord (both modes)</dd>
+          <dt class="help-group">Play mode</dt>
+          <dt><kbd>Tab</kbd></dt><dd>Toggle command / play mode</dd>
+          <dt><kbd>Z</kbd> row, <kbd>Q</kbd> row</dt><dd>Notes (two octaves, tracker style)</dd>
+          <dt><kbd>-</kbd> <kbd>=</kbd></dt><dd>Octave down / up</dd>
+          <dt><kbd>Shift</kbd> + <kbd>1</kbd>–<kbd>9</kbd></dt><dd>Play chord</dd>
+          <dt class="help-group">Other</dt>
+          <dt><kbd>?</kbd></dt><dd>This list (command mode)</dd>
+          <dt>Double-click a slider</dt><dd>Reset it to its default</dd>
+        </dl>
+      </div>
+      </div>
+    </dialog>
 
     <script type="module" src="/src/main.ts"></script>
   </body>

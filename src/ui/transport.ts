@@ -36,18 +36,19 @@ export function setupTransport(player: Player): Transport {
   });
 
   function refreshPlay(): void {
-    $("play").textContent = player.playing ? "❚❚" : "▶";
+    $("play").classList.toggle("playing", player.playing);
   }
   function refreshLoop(): void {
     const { a, b, on } = player.loop;
     $("loop").classList.toggle("on", on);
-    $("loop-info").textContent = on ? `${fmt(a, 2)} → ${fmt(b, 2)}` : "";
+    $("loop-info").textContent = on ? `${fmt(a, 2)} → ${fmt(b, 2)} · ${(b - a).toFixed(2)} s` : "";
   }
   player.onEnded = refreshPlay;
 
   const t: Transport = {
     setBuffer(buffer) {
       waveform.setBuffer(buffer);
+      $("wave-wrap").classList.add("loaded");
       t.refresh();
     },
     togglePlay() {

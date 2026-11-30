@@ -2,6 +2,7 @@ import type { HeldNotes } from "../audio/tones";
 import { DEFAULT_BASE, keyLabels, noteForCode, OCTAVE_DOWN, OCTAVE_UP, rangeName, shiftBase } from "../music/keyboard";
 import type { ChordPanel } from "./chordPanel";
 import { $ } from "./dom";
+import { helpOpen, toggleHelp } from "./help";
 import type { NotePad } from "./notePad";
 import { NUDGE, type Transport } from "./transport";
 
@@ -39,8 +40,8 @@ export function setupShortcuts(transport: Transport, chords: ChordPanel, pad: No
     const el = $("kb-mode");
     el.classList.toggle("on", playMode);
     el.textContent = playMode
-      ? `· Play mode ${rangeName(base)} · -/= octave · Shift+1–9 chords · Tab to exit`
-      : "· Tab: play with keyboard";
+      ? `Play mode ${rangeName(base)} · -/= octave · Shift+1–9 chords · Tab to exit`
+      : "Tab: play with keyboard";
     document.body.classList.toggle("play-mode", playMode);
     pad.setKeyLabels(playMode ? keyLabels(base) : null);
   }
@@ -53,6 +54,14 @@ export function setupShortcuts(transport: Transport, chords: ChordPanel, pad: No
   }
 
   window.addEventListener("keydown", (e) => {
+    if (helpOpen()) {
+      // The dialog closes itself on Esc; "?" closes it too. Nothing else while it is open.
+      if (e.key === "?") {
+        e.preventDefault();
+        toggleHelp();
+      }
+      return;
+    }
     const tag = (e.target as HTMLElement).tagName;
     if (tag === "SELECT") return;
     if (tag === "INPUT" && (e.target as HTMLInputElement).type !== "range") {
@@ -119,6 +128,9 @@ export function setupShortcuts(transport: Transport, chords: ChordPanel, pad: No
         break;
       case "Enter":
         transport.jumpToLoopStart();
+        break;
+      case "?":
+        toggleHelp();
         break;
       case "ArrowLeft":
         e.preventDefault();

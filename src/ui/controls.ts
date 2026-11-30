@@ -25,14 +25,40 @@ export interface Controls {
   loadInstrument(): void;
 }
 
-/** Calls `apply` now and on every change. User changes also notify the workspace if `perSong`. */
+/**
+ * Sets `--fill-from` / `--fill-to` for the slider's filled track (style.css). Ranges that go below 0
+ * (transpose, fine-tune) fill from the centre.
+ */
+function paintRange(el: HTMLInputElement): void {
+  const min = Number(el.min);
+  const max = Number(el.max);
+  const pct = (v: number) => `${((v - min) / (max - min)) * 100}%`;
+  const v = Number(el.value);
+  const zero = min < 0 ? 0 : min;
+  el.style.setProperty("--fill-from", pct(Math.min(zero, v)));
+  el.style.setProperty("--fill-to", pct(Math.max(zero, v)));
+}
+
+/**
+ * Calls `apply` now and on every change. User changes also notify the workspace if `perSong`.
+ * Double-click resets the slider to its default (the `value` attribute in index.html).
+ */
 function bindRange(id: string, apply: (v: number) => void, perSong = false): HTMLInputElement {
   const el = $<HTMLInputElement>(id);
-  const handler = () => apply(Number(el.value));
+  const handler = () => {
+    paintRange(el);
+    apply(Number(el.value));
+  };
   el.addEventListener("input", () => {
     handler();
     if (perSong) workspaceChanged();
   });
+  el.addEventListener("dblclick", () => {
+    if (el.value === el.defaultValue) return;
+    el.value = el.defaultValue;
+    el.dispatchEvent(new Event("input"));
+  });
+  el.title ||= "Double-click to reset";
   handler();
   return el;
 }
@@ -40,6 +66,7 @@ function bindRange(id: string, apply: (v: number) => void, perSong = false): HTM
 /** Sets a range input and runs its handlers, without the workspace notification. */
 function setRange(el: HTMLInputElement, value: number, apply: (v: number) => void): void {
   el.value = String(value);
+  paintRange(el);
   apply(Number(el.value));
 }
 
@@ -103,7 +130,10 @@ export function setupControls(
   };
   const semiEl = bindRange("semi", applySemi, true);
   const centsEl = bindRange("cents", applyCents, true);
-  bindRange("rec-vol", (v) => player.output.gain.setTargetAtTime(v / 100, ctx.currentTime, 0.01));
+  bindRange("rec-vol", (v) => {
+    player.output.gain.setTargetAtTime(v / 100, ctx.currentTime, 0.01);
+    $("rec-vol-val").textContent = `${v}%`;
+  });
   bindRange("tone-vol", (v) => {
     tones.volume.gain.setTargetAtTime(v / 100, ctx.currentTime, 0.01);
     $("tone-vol-val").textContent = `${v}%`;

@@ -7,8 +7,10 @@ import { setupBuilder } from "./ui/builderPanel";
 import { setupChordPanel } from "./ui/chordPanel";
 import { setupControls } from "./ui/controls";
 import { setupFileInput } from "./ui/fileInput";
+import { setupHelp } from "./ui/help";
 import { setupNotePad } from "./ui/notePad";
 import { setupShortcuts } from "./ui/shortcuts";
+import { setupTheme } from "./ui/theme";
 import { setupTransport } from "./ui/transport";
 import { setupWorkspace } from "./ui/workspacePanel";
 
@@ -31,6 +33,8 @@ function unlock(): void {
 window.addEventListener("pointerdown", unlock, { capture: true });
 window.addEventListener("keydown", unlock, { capture: true });
 
+setupTheme();
+setupHelp();
 const transport = setupTransport(player);
 const controls = setupControls(ctx, player, tones, drone, () => unlocked);
 const pad = setupNotePad(tones);
