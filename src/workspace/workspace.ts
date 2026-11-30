@@ -22,6 +22,8 @@ export interface Workspace {
   chords: ChordEntry[];
   /** Pitch class such as "A" or "Bb"; null until set (v0.2 step 2). */
   tonic: string | null;
+  /** Timeline annotations, sorted by time (v0.3, Decisions #16–19). */
+  annotations: Annotation[];
 }
 
 /**
@@ -34,8 +36,23 @@ export interface ChordEntry {
   voicing?: number[];
 }
 
+/**
+ * Something pinned to a time in the song. A marker lasts until the next marker,
+ * a chord until the next chord (Decision #10). A chord annotation carries its own
+ * copy of the chord (Decision #16), with the same rules as `ChordEntry`.
+ */
+export type Annotation =
+  | { id: string; time: number; type: "marker"; label: string }
+  | { id: string; time: number; type: "chord"; symbol: string; voicing?: number[] }
+  | { id: string; time: number; type: "note"; text: string };
+
+export type AnnotationType = Annotation["type"];
+
 const MAX_LABEL = 40;
 const MAX_NOTES = 12;
+export const MAX_NOTE_TEXT = 500;
+export const MAX_ANNOTATIONS = 2000;
+export const DEFAULT_MARKER_LABEL = "Marker";
 
 /** Valid voicing: whole MIDI notes on the 88 keys, sorted, no duplicates; null if none are valid. */
 function repairVoicing(v: unknown): number[] | null {
@@ -66,6 +83,7 @@ export function defaultWorkspace(name: string, duration: number): Workspace {
     cents: 0,
     chords: [],
     tonic: null,
+    annotations: [],
   };
 }
 
@@ -103,15 +121,69 @@ export function parseWorkspace(data: unknown): ParseResult {
   if (Array.isArray(data.chords)) {
     ws.chords = [];
     for (const c of data.chords) {
-      if (!isObj(c) || typeof c.symbol !== "string") continue;
-      const symbol = c.symbol.trim().slice(0, MAX_LABEL);
-      const voicing = repairVoicing(c.voicing);
-      if (voicing) ws.chords.push({ symbol: symbol || "Chord", voicing });
-      else if (parseChord(symbol)) ws.chords.push({ symbol });
+      const chord = isObj(c) ? repairChord(c) : null;
+      if (chord) ws.chords.push(chord);
     }
   }
   ws.tonic = typeof data.tonic === "string" && /^[A-G][#b]?$/.test(data.tonic) ? data.tonic : null;
+  ws.annotations = repairAnnotations(data.annotations, duration);
   return { ok: true, workspace: ws };
+}
+
+/** Rounds a time to whole milliseconds, so saved files stay readable. */
+export const roundTime = (t: number) => Math.round(t * 1000) / 1000;
+
+/** A chord as stored on a button or an annotation; null if unusable. */
+function repairChord(c: Record<string, unknown>): { symbol: string; voicing?: number[] } | null {
+  if (typeof c.symbol !== "string") return null;
+  const symbol = c.symbol.trim().slice(0, MAX_LABEL);
+  const voicing = repairVoicing(c.voicing);
+  if (voicing) return { symbol: symbol || "Chord", voicing };
+  return parseChord(symbol) ? { symbol } : null;
+}
+
+/**
+ * Valid annotations, sorted by time (stable). Times are kept inside the file and
+ * rounded to ms; unusable entries are dropped; missing or repeated ids get new ones.
+ */
+export function repairAnnotations(v: unknown, duration: number): Annotation[] {
+  if (!Array.isArray(v)) return [];
+  const out: Annotation[] = [];
+  for (const a of v) {
+    if (out.length >= MAX_ANNOTATIONS) break;
+    if (!isObj(a) || typeof a.time !== "number" || !Number.isFinite(a.time)) continue;
+    let time = Math.max(0, a.time);
+    if (duration > 0) time = Math.min(time, duration);
+    time = roundTime(time);
+    const id = typeof a.id === "string" ? a.id.slice(0, 20) : "";
+    if (a.type === "marker") {
+      const label = typeof a.label === "string" ? a.label.trim().slice(0, MAX_LABEL) : "";
+      out.push({ id, time, type: "marker", label: label || DEFAULT_MARKER_LABEL });
+    } else if (a.type === "chord") {
+      const chord = repairChord(a);
+      if (chord) out.push({ id, time, type: "chord", ...chord });
+    } else if (a.type === "note") {
+      const text = typeof a.text === "string" ? a.text.trim().slice(0, MAX_NOTE_TEXT) : "";
+      if (text) out.push({ id, time, type: "note", text });
+    }
+  }
+  const seen = new Set<string>();
+  let next = nextIdNumber(out);
+  for (const a of out) {
+    if (!a.id || seen.has(a.id)) a.id = `a${next++}`;
+    seen.add(a.id);
+  }
+  return out.sort((x, y) => x.time - y.time);
+}
+
+/** One more than the largest `a<n>` id in use. */
+export function nextIdNumber(list: readonly Annotation[]): number {
+  let n = 0;
+  for (const a of list) {
+    const m = /^a(\d+)$/.exec(a.id);
+    if (m) n = Math.max(n, Number(m[1]));
+  }
+  return n + 1;
 }
 
 /** Parses JSON text (from storage or a file). */

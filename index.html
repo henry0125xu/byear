@@ -55,7 +55,7 @@
       <div class="group" role="group" aria-label="Workspace">
         <button id="ws-export" class="small" title="Download this song's workspace as JSON"><svg class="i" aria-hidden="true"><use href="#i-download" /></svg>Export</button>
         <button id="ws-import" class="small" title="Load a workspace JSON into the current song"><svg class="i" aria-hidden="true"><use href="#i-upload" /></svg>Import</button>
-        <button id="ws-reset" class="small" title="Reset this song's loop, speed, pitch, chords and tonic"><svg class="i" aria-hidden="true"><use href="#i-reset" /></svg>Reset</button>
+        <button id="ws-reset" class="small" title="Reset this song's loop, speed, pitch, chords, tonic and markers"><svg class="i" aria-hidden="true"><use href="#i-reset" /></svg>Reset</button>
       </div>
       <input id="ws-import-file" type="file" accept=".json,application/json" hidden />
       <button id="theme" class="icon-btn" title="Theme"></button>
@@ -66,6 +66,7 @@
       <main class="main">
         <section class="panel">
           <div class="wave-wrap" id="wave-wrap">
+            <div id="lane" class="lane" title="M: add a marker at A (loop on) or the playhead"></div>
             <canvas id="wave"></canvas>
             <label class="wave-empty" for="file">
               <span>Drop an audio file here</span>
@@ -249,6 +250,12 @@
           <dt><kbd>Shift</kbd> + <kbd>←</kbd> <kbd>→</kbd></dt><dd>Move A by 50 ms</dd>
           <dt><kbd>Ctrl</kbd> + <kbd>←</kbd> <kbd>→</kbd></dt><dd>Move B by 50 ms</dd>
           <dt>Drag on waveform</dt><dd>Make a loop; drag its edges to adjust</dd>
+          <dt class="help-group">Notebook</dt>
+          <dt><kbd>M</kbd></dt><dd>Add a marker at A (loop on) or the playhead</dd>
+          <dt>Click / double-click</dt><dd>Jump to a marker / rename it</dd>
+          <dt>Drag a marker</dt><dd>Move it</dd>
+          <dt><kbd>Alt</kbd> + <kbd>←</kbd> <kbd>→</kbd></dt><dd>Move the selected one by 50 ms</dd>
+          <dt><kbd>Delete</kbd></dt><dd>Remove the selected one</dd>
         </dl>
         <dl>
           <dt class="help-group">Chords</dt>

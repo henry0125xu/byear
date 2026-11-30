@@ -280,12 +280,15 @@ Principles:
 ```json
 {
   "annotations": [
-    { "time": 12.35, "type": "chord", "chordId": "chord-1" },
-    { "time": 0.0, "type": "marker", "label": "Intro" },
-    { "time": 30.1, "type": "note", "text": "bass walks down here" }
+    { "id": "a1", "time": 0.0, "type": "marker", "label": "Intro" },
+    { "id": "a2", "time": 12.35, "type": "chord", "symbol": "Am7" },
+    { "id": "a3", "time": 14.8, "type": "chord", "symbol": "Cmaj7(9)", "voicing": [48, 55, 59, 62, 64] },
+    { "id": "a4", "time": 30.1, "type": "note", "text": "bass walks down here" }
   ]
 }
 ```
+
+A chord annotation carries its own copy of the chord (Decision #16), so it does not depend on the chord buttons.
 
 Display at 12.35s, with tonic C:
 
@@ -320,6 +323,10 @@ All of the questions below were decided on 2026-11-27. Items marked ★ affect v
 | 13 | **Hold mode** (v0.2): samples decay, so how does a chord "ring while the loop plays"? | Click a chord to latch it. It is struck again every time the loop returns to A, in time with the recording. Click it again (or another chord) to change or release. Uses the current sound. |
 | 14 | **Configurable key mapping** | Not in v0.2. The mapping lives in one data table so it can be opened up later. |
 | 15 | **Chord builder scope** (v0.2) | Both: structured first (root, quality, extensions, inversion, octave), then manual (pick notes). Chord buttons store a symbol plus an optional custom voicing. |
+| 16 | **Chord annotation storage** (v0.3, decided 2026-11-30) | A chord annotation stores its own copy of the chord (`symbol` plus optional `voicing`), not a reference to a chord button. Removing or reordering buttons never changes the chart, and builder voicings are kept. Markers likewise last until the next marker. |
+| 17 | **Adding annotations** (v0.3) | Command mode only: `M` adds a marker (asks for a label), `N` a text note, `P` pins the last chord played; Shift+click on a chord button also pins it. The time is loop A when the loop is on (the loop is usually the chord being checked), otherwise the playhead (`player.currentTime`). |
+| 18 | **Annotation display** (v0.3) | A narrow lane directly above the waveform, on the same full-song scale. **No zoom in v0.3**: crowded labels are hidden, precise placement is done with nudge keys and read in the chart. A **Chart** panel below the waveform (above Chords) lists everything in time order: markers as section headings, chords as chips, notes as small text; the current chord is highlighted while playing. Zoom moves to Later. |
+| 19 | **Editing and navigating annotations** (v0.3) | Click (lane or chart) seeks there and selects it; Shift+click loops from it to the next annotation of the same kind (or the end). Drag in the lane moves it; double-click edits; Delete removes the selected one; Alt+←/→ nudges it by 50 ms. `,` / `.` jump to the previous / next annotation. No undo in v0.3. |
 
 ---
 
@@ -349,6 +356,14 @@ All of the questions below were decided on 2026-11-27. Items marked ★ affect v
 - Click an annotation to jump there, or loop that section
 - Workspace save extended to annotations
 
+Steps (Decisions #16–19; each one is tried before it is committed):
+
+1. `annotations` in the workspace (optional field, default `[]`, no version bump) with repair and tests; the lane above the waveform; markers: `M`, click to jump, drag, rename, delete, nudge
+2. Chord annotations: `P` and Shift+click on a chord button, pinned at A or the playhead
+3. Text notes: `N`
+4. Chart panel; Shift+click loops a section; `,` / `.` jump between annotations
+5. Help dialog, README and CLAUDE.md
+
 ## v0.4: Function
 
 - Fixed and Movable modes (see [Tonal Modes](#tonal-modes))
@@ -357,6 +372,8 @@ All of the questions below were decided on 2026-11-27. Items marked ★ affect v
 
 ## Later
 
+- Player UX conveniences (requested 2026-11-30, details to discuss), e.g. Stop returns to where playback started (today Stop goes to A, or the file start without a loop)
+- Waveform and annotation lane zoom (e.g., zoom to the loop)
 - Guitar fretboard view (click a fret to play, show chord shapes)
 - Per-section tonics (tonic-change markers on the timeline)
 - Scale library and progression library

@@ -19,6 +19,12 @@ const sample = (): Workspace => ({
   cents: 15,
   chords: [{ symbol: "Am7" }, { symbol: "G/B" }, { symbol: "C6/9" }, { symbol: "Cm7(9)/Eb", voicing: [51, 55, 58, 60, 74] }],
   tonic: "A",
+  annotations: [
+    { id: "a1", time: 0, type: "marker", label: "Intro" },
+    { id: "a2", time: 12.35, type: "chord", symbol: "Am7" },
+    { id: "a3", time: 14.8, type: "chord", symbol: "Cmaj7(9)", voicing: [48, 55, 59, 62, 64] },
+    { id: "a4", time: 30.1, type: "note", text: "bass walks down here" },
+  ],
 });
 
 function parsed(data: unknown): Workspace {
@@ -123,6 +129,80 @@ describe("repairs", () => {
     expect(parsed({ ...sample(), tonic: "F#" }).tonic).toBe("F#");
     expect(parsed({ ...sample(), tonic: "Am" }).tonic).toBeNull();
     expect(parsed({ ...sample(), tonic: 3 }).tonic).toBeNull();
+  });
+});
+
+describe("annotations", () => {
+  const anns = (annotations: unknown) => parsed({ ...sample(), annotations }).annotations;
+
+  it("default to none, and a non-array is none", () => {
+    expect(defaultWorkspace("a", 1).annotations).toEqual([]);
+    expect(anns("x")).toEqual([]);
+  });
+
+  it("sorts by time, keeping the order of equal times", () => {
+    const list = anns([
+      { id: "a1", time: 5, type: "marker", label: "B" },
+      { id: "a2", time: 1, type: "marker", label: "A" },
+      { id: "a3", time: 5, type: "note", text: "after B" },
+    ]);
+    expect(list.map((a) => a.id)).toEqual(["a2", "a1", "a3"]);
+  });
+
+  it("keeps times inside the file and rounds them to ms", () => {
+    const list = anns([
+      { id: "a1", time: -3, type: "marker", label: "x" },
+      { id: "a2", time: 999, type: "marker", label: "y" },
+      { id: "a3", time: 1.23456, type: "marker", label: "z" },
+    ]);
+    expect(list.map((a) => a.time)).toEqual([0, 1.235, 215.4]);
+  });
+
+  it("drops entries without a usable time or type", () => {
+    const list = anns([
+      null,
+      { id: "a1", time: "3", type: "marker", label: "x" },
+      { id: "a2", time: NaN, type: "marker", label: "x" },
+      { id: "a3", time: 3, type: "comment", text: "x" },
+      { id: "a4", time: 3, type: "marker", label: "ok" },
+    ]);
+    expect(list.map((a) => a.id)).toEqual(["a4"]);
+  });
+
+  it("gives a marker without a label the default one", () => {
+    expect(anns([{ id: "a1", time: 0, type: "marker", label: "  " }])).toEqual([
+      { id: "a1", time: 0, type: "marker", label: "Marker" },
+    ]);
+  });
+
+  it("chords follow the chord button rules", () => {
+    const list = anns([
+      { id: "a1", time: 1, type: "chord", symbol: "Hm" },
+      { id: "a2", time: 2, type: "chord", symbol: " G/B " },
+      { id: "a3", time: 3, type: "chord", symbol: "C4 E4", voicing: [64, 60] },
+    ]);
+    expect(list).toEqual([
+      { id: "a2", time: 2, type: "chord", symbol: "G/B" },
+      { id: "a3", time: 3, type: "chord", symbol: "C4 E4", voicing: [60, 64] },
+    ]);
+  });
+
+  it("drops empty notes and trims long ones", () => {
+    const list = anns([
+      { id: "a1", time: 1, type: "note", text: " " },
+      { id: "a2", time: 2, type: "note", text: "x".repeat(600) },
+    ]);
+    expect(list.map((a) => a.id)).toEqual(["a2"]);
+    expect(list[0].type === "note" && list[0].text.length).toBe(500);
+  });
+
+  it("gives missing or repeated ids new ones", () => {
+    const list = anns([
+      { id: "a7", time: 1, type: "marker", label: "x" },
+      { time: 2, type: "marker", label: "y" },
+      { id: "a7", time: 3, type: "marker", label: "z" },
+    ]);
+    expect(list.map((a) => a.id)).toEqual(["a7", "a8", "a9"]);
   });
 });
 

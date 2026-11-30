@@ -11,6 +11,7 @@ import { onWorkspaceChange } from "./changes";
 import type { ChordPanel } from "./chordPanel";
 import type { Controls } from "./controls";
 import { $ } from "./dom";
+import type { Notebook } from "./notebook";
 import type { Transport } from "./transport";
 
 export interface WorkspacePanel {
@@ -21,7 +22,12 @@ export interface WorkspacePanel {
 const SAVE_DELAY_MS = 400;
 
 /** Auto-save per audio file, plus JSON export / import (header buttons). */
-export function setupWorkspace(transport: Transport, controls: Controls, chords: ChordPanel): WorkspacePanel {
+export function setupWorkspace(
+  transport: Transport,
+  controls: Controls,
+  chords: ChordPanel,
+  notebook: Notebook,
+): WorkspacePanel {
   const status = $("ws-status");
   let current: { key: string; name: string; duration: number; loop: () => { a: number; b: number; on: boolean } } | null =
     null;
@@ -39,6 +45,7 @@ export function setupWorkspace(transport: Transport, controls: Controls, chords:
       loop: current.loop(),
       ...controls.song(),
       chords: chords.entries(),
+      annotations: notebook.entries(),
     };
   }
 
@@ -46,6 +53,7 @@ export function setupWorkspace(transport: Transport, controls: Controls, chords:
     transport.applyLoop(ws.loop);
     controls.applySong(ws);
     chords.applyEntries(ws.chords);
+    notebook.applyEntries(ws.annotations);
   }
 
   function save(): void {
@@ -79,7 +87,7 @@ export function setupWorkspace(transport: Transport, controls: Controls, chords:
 
   $("ws-reset").addEventListener("click", () => {
     if (!current) return say("Open an audio file first");
-    if (!confirm("Reset this song's loop, speed, pitch, chords and tonic?")) return;
+    if (!confirm("Reset this song's loop, speed, pitch, chords, tonic and markers?")) return;
     clearTimeout(saveTimer);
     apply(defaultWorkspace(current.name, current.duration));
     save();

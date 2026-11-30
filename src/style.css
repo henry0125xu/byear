@@ -20,6 +20,7 @@
   --playhead: #e5484d;
   --loop-fill: rgba(58, 107, 212, 0.12);
   --loop-edge: #3a6bd4;
+  --mark: rgba(27, 27, 31, 0.2);
   --key-white: #fcfcfd;
   --key-white-border: #b9b9c0;
   --key-black: #2a2a2e;
@@ -81,6 +82,7 @@
   --wave: #62626b;
   --loop-fill: rgba(93, 135, 232, 0.15);
   --loop-edge: #5d87e8;
+  --mark: rgba(230, 230, 234, 0.2);
   --key-white: #d4d4d9;
   --key-white-border: #55555c;
   --key-black: #0c0c0e;
@@ -447,6 +449,45 @@ kbd {
 }
 .wave-empty:hover { color: var(--text); border-color: var(--accent); }
 .wave-wrap.loaded .wave-empty { display: none; }
+
+/* Annotation lane (v0.3): a strip on top of the waveform, same time scale. */
+.lane {
+  position: relative;
+  height: 22px;
+  border-bottom: 1px solid var(--border);
+  font-size: var(--fs-xs);
+  user-select: none;
+}
+.wave-wrap:not(.loaded) .lane { display: none; }
+.lane:empty::before {
+  content: "M: add a marker";
+  position: absolute; left: 8px; top: 50%; transform: translateY(-50%);
+  color: var(--faint);
+}
+/* Spans from its time to the next marker; only the flag takes the pointer. */
+.ann { position: absolute; top: 0; bottom: 0; pointer-events: none; }
+.ann .flag {
+  pointer-events: auto;
+  display: inline-block;
+  max-width: 100%;
+  height: 100%;
+  padding: 0 6px 0 5px;
+  border-left: 2px solid var(--muted);
+  line-height: 21px;
+  color: var(--muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  cursor: grab;
+}
+.ann .flag:hover { color: var(--text); border-left-color: var(--text); background: var(--hover); }
+.ann.selected .flag { color: var(--accent); border-left-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+.ann-edit {
+  position: absolute; top: 1px; left: 0; z-index: 1;
+  width: 160px; height: 20px;
+  padding: 0 6px;
+  font: inherit; font-size: var(--fs-sm);
+  pointer-events: auto;
+}
+.ann-edit.flip { transform: translateX(-100%); }
 
 .transport { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
 .transport .icon-btn { color: var(--text); }

@@ -3,6 +3,7 @@ import { DEFAULT_BASE, keyLabels, noteForCode, OCTAVE_DOWN, OCTAVE_UP, rangeName
 import type { ChordPanel } from "./chordPanel";
 import { $ } from "./dom";
 import { helpOpen, toggleHelp } from "./help";
+import type { Notebook } from "./notebook";
 import type { NotePad } from "./notePad";
 import { NUDGE, type Transport } from "./transport";
 
@@ -15,7 +16,7 @@ import { NUDGE, type Transport } from "./transport";
  *   - / = shift the octave, chords move to Shift+1–9.
  * Space, [ ], Enter, arrows, Esc and numpad 1–9 (chords) work in both.
  */
-export function setupShortcuts(transport: Transport, chords: ChordPanel, pad: NotePad): void {
+export function setupShortcuts(transport: Transport, chords: ChordPanel, pad: NotePad, notebook: Notebook): void {
   // Don't leave buttons, checkboxes or selects focused, or Space would toggle them instead of playing.
   document.addEventListener("click", (e) => (e.target as HTMLElement).closest("button")?.blur());
   document.addEventListener("change", (e) => {
@@ -73,6 +74,12 @@ export function setupShortcuts(transport: Transport, chords: ChordPanel, pad: No
       transport.nudgeLoop(e.shiftKey ? "a" : "b", e.key === "ArrowLeft" ? -NUDGE : NUDGE);
       return;
     }
+    // Alt+←/→ moves the selected annotation (preventDefault also stops the browser's Back / Forward).
+    if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && e.altKey && !e.shiftKey && !e.ctrlKey) {
+      e.preventDefault();
+      notebook.nudgeSelected(e.key === "ArrowLeft" ? -NUDGE : NUDGE);
+      return;
+    }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
 
     if (e.code === "Tab" && !e.shiftKey) {
@@ -115,6 +122,11 @@ export function setupShortcuts(transport: Transport, chords: ChordPanel, pad: No
         break;
       case "Escape":
         transport.stop();
+        notebook.deselect();
+        break;
+      case "Delete":
+      case "Backspace":
+        if (notebook.deleteSelected()) e.preventDefault();
         break;
       case "[":
         transport.setA();
@@ -125,6 +137,11 @@ export function setupShortcuts(transport: Transport, chords: ChordPanel, pad: No
       case "l":
       case "L":
         transport.toggleLoop();
+        break;
+      case "m":
+      case "M":
+        e.preventDefault(); // keep the "m" out of the label input that opens
+        notebook.addMarker();
         break;
       case "Enter":
         transport.jumpToLoopStart();

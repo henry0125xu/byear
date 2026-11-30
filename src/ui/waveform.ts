@@ -10,6 +10,8 @@ export interface WaveformState {
   duration: number;
   time: number;
   loop: { a: number; b: number; on: boolean };
+  /** Marker times, drawn as faint lines (v0.3). */
+  marks: readonly number[];
 }
 
 /** Canvas waveform: click to seek, drag to select a loop, drag loop edges to adjust. */
@@ -17,7 +19,7 @@ export class Waveform {
   private ctx: CanvasRenderingContext2D;
   private peaks: Float32Array | null = null;
   private buffer: AudioBuffer | null = null;
-  private state: WaveformState = { duration: 0, time: 0, loop: { a: 0, b: 0, on: false } };
+  private state: WaveformState = { duration: 0, time: 0, loop: { a: 0, b: 0, on: false }, marks: [] };
 
   constructor(private canvas: HTMLCanvasElement, private cb: WaveformCallbacks) {
     this.ctx = canvas.getContext("2d")!;
@@ -121,8 +123,14 @@ export class Waveform {
     const css = getComputedStyle(canvas);
     ctx.clearRect(0, 0, w, h);
 
-    const { duration, time, loop } = this.state;
+    const { duration, time, loop, marks } = this.state;
     const tx = (t: number) => (duration ? (t / duration) * w : 0);
+
+    if (duration && marks.length) {
+      ctx.fillStyle = css.getPropertyValue("--mark");
+      const lw = Math.max(1, Math.round(window.devicePixelRatio || 1));
+      for (const t of marks) ctx.fillRect(Math.round(tx(t)), 0, lw, h);
+    }
 
     if (loop.on && loop.b > loop.a) {
       ctx.fillStyle = css.getPropertyValue("--loop-fill");

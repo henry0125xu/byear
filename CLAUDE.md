@@ -66,6 +66,8 @@ Only pure logic is tested; sound quality and UI are judged by the user.
 | [src/ui/help.ts](src/ui/help.ts) | Shortcut list `<dialog>` (`?` key in command mode, `?` header button); global shortcuts pause while it is open |
 | [src/style.css](src/style.css) | Design tokens (light, then one `[data-theme="dark"]` block), two-column layout (main + 272 px sidebar, one column under 900 px) |
 | [src/workspace/workspace.ts](src/workspace/workspace.ts) | Per-song `Workspace` format (versioned), `parseWorkspace` (validate, repair, defaults), storage key, export name. Pure, tested |
+| [src/workspace/annotations.ts](src/workspace/annotations.ts) | Pure annotation editing (v0.3): `pinTime` (A if loop on, else playhead), insert / move / remove keeping time order, `spans` (each lasts until the next of its type). Tested |
+| [src/ui/notebook.ts](src/ui/notebook.ts) | `setupNotebook` (v0.3): owns the annotation list; the lane above the waveform (click seeks and selects, drag moves, double press renames), `M` add marker, Delete, Alt+←/→ nudge; passes marker times to the waveform |
 | [src/ui/workspacePanel.ts](src/ui/workspacePanel.ts) | `setupWorkspace`: restore on file open, debounced auto-save to localStorage `byear.ws.<name>|<length>`, Export / Import buttons |
 | [src/ui/changes.ts](src/ui/changes.ts) | `workspaceChanged()` / `onWorkspaceChange()`: modules call it after a user change to per-song state |
 | [src/audio/player.ts](src/audio/player.ts) | `Player` (main thread): posts commands to the worklet, mirrors loop/speed/playing, extrapolates `currentTime` from the worklet's position reports. Fetches the Rubber Band .wasm and sends the bytes over |
@@ -95,7 +97,7 @@ Only pure logic is tested; sound quality and UI are judged by the user.
 - **Hold strikes are scheduled ahead, on the main thread.** A 25 ms tick predicts when A will next be heard (`secondsToNextA` from `player.currentTime`) and schedules the chord `LOOKAHEAD` (150 ms) early at `now + secs − player.latency`, since the recording and the tones are both heard `latency` after rendering. Strikes within `sameStrikeWindow` of the last one are the same strike. Waiting for a worklet "wrapped" message would be too late. Pausing releases the chord; it comes back at the next A. Removing a chord or restoring a workspace unlatches (indices move); adding one doesn't.
 - **Chord buttons are `{ symbol, voicing? }`.** Without `voicing`, `symbol` must parse and the voicing follows the sound (guitar or piano, Decision #3). With `voicing` (builder chords) the notes are played exactly as built on every sound, and `symbol` is only a label (it may be a note list that doesn't parse). Dashed buttons are builder chords. Builder names use parentheses for tensions (`Cm7(9)`, `C(add9)`) so every combination has an unambiguous name.
 - **Pre-roll only applies to jumps to A** (Enter, Stop, play past B, nudging A, `seekToLoopStart`), never to loop wraps, so the loop itself doesn't change.
-- **Per-song vs. global state.** Loop, speed, transpose, cents, chord buttons and tonic are per song (workspace). Sound, engine, volumes, strum, sustain, pre-roll, note view and theme are global (their own localStorage keys). A new per-song field needs: a field + default + repair in `parseWorkspace` (bump `WORKSPACE_VERSION` only for breaking changes), a test, `collect`/`apply` in `workspacePanel.ts`, and a `workspaceChanged()` call where the user changes it. `apply*` methods must not call `workspaceChanged()`.
+- **Per-song vs. global state.** Loop, speed, transpose, cents, chord buttons, tonic and annotations are per song (workspace). Sound, engine, volumes, strum, sustain, pre-roll, note view and theme are global (their own localStorage keys). A new per-song field needs: a field + default + repair in `parseWorkspace` (bump `WORKSPACE_VERSION` only for breaking changes), a test, `collect`/`apply` in `workspacePanel.ts`, and a `workspaceChanged()` call where the user changes it. `apply*` methods must not call `workspaceChanged()`.
 - **The drone always starts off** (not saved), so opening the app or a song never makes sound on a work machine. `+5th` and drone volume are global (`byear.droneFifth`, `byear.droneVol`); the tonic is per song.
 - **Opening a file with no saved workspace resets the per-song state to defaults** (chord buttons included, Decision #9). Import always applies to the currently open file (Decision #11). Reset (with a confirm) applies the defaults and saves.
 - **Sliders paint their own fill.** The filled track comes from `--fill-from` / `--fill-to`, set by `paintRange` in controls.ts (`bindRange` and `setRange` both call it; ranges below 0 fill from the centre). A range set any other way must call it too. Double-click resets a range to its `value` attribute in index.html, so that attribute is the default.
@@ -117,12 +119,12 @@ Done:
 
 User feedback (2026-11-27): SoundTouch at 50% sounded worse than YouTube → Rubber Band (Decision #6) "sounds much better". Loop seam and playhead were fine before the AudioWorklet move; recheck by ear after it.
 
-- GitHub Pages deploy via Actions (2026-11-27)
+- GitHub Pages deploy via Actions (2026-11-27), live at https://henry0125xu.github.io/byear/ (confirmed 2026-11-30)
 
-v0.1 is complete once the first Pages deploy is confirmed (not yet checked; `gh` is not installed, so the user checks Actions on GitHub).
+v0.1 is complete (2026-11-30).
 
 v0.2 (Decisions #12–15) is done: main.ts split into modules, workspace save, tonic + drone, computer keyboard mode, hold mode, chord builder. The user accepted the builder as is (2026-11-27) and may want more builder features later.
 
-UI restyle (after v0.2): two-column layout (main + sidebar), Auto / Light / Dark theme toggle, shortcut help dialog (`?`).
+UI polish (after v0.2): two-column layout (main + sidebar), Auto / Light / Dark theme toggle, shortcut help dialog (`?`); restyled controls (customizable select popup, segmented groups, primary Add), type scale tokens, line icons. README added.
 
-Next: v0.3 Notebook (timeline markers, chord annotations, text notes; jump to or loop an annotation; annotations in the workspace). Not planned in detail yet. The user tries each step before it is committed.
+Next: v0.3 Notebook, planned 2026-11-30 (Decisions #16–19 and the five steps under the v0.3 roadmap in Proposal.md). Not started. The user tries each step before it is committed.

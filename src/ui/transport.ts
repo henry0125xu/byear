@@ -19,6 +19,8 @@ export interface Transport {
   seekBy(seconds: number): void;
   /** Redraws the play and loop buttons from the player's state. */
   refresh(): void;
+  /** Marker times to draw on the waveform. */
+  setMarks(times: readonly number[]): void;
   /** Sets the loop without notifying (restoring a workspace). */
   applyLoop(loop: { a: number; b: number; on: boolean }): void;
 }
@@ -44,6 +46,7 @@ export function setupTransport(player: Player): Transport {
     $("loop-info").textContent = on ? `${fmt(a, 2)} → ${fmt(b, 2)} · ${(b - a).toFixed(2)} s` : "";
   }
   player.onEnded = refreshPlay;
+  let marks: readonly number[] = [];
 
   const t: Transport = {
     setBuffer(buffer) {
@@ -103,6 +106,9 @@ export function setupTransport(player: Player): Transport {
       refreshPlay();
       refreshLoop();
     },
+    setMarks(times) {
+      marks = times;
+    },
     applyLoop({ a, b, on }) {
       player.setLoop(a, b);
       player.setLoopOn(on);
@@ -129,7 +135,7 @@ export function setupTransport(player: Player): Transport {
 
   function frame(): void {
     const time = player.currentTime;
-    waveform.update({ duration: player.duration, time, loop: player.loop });
+    waveform.update({ duration: player.duration, time, loop: player.loop, marks });
     $("time").textContent = `${fmt(time)} / ${fmt(player.duration)}`;
     requestAnimationFrame(frame);
   }
