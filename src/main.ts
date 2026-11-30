@@ -6,6 +6,7 @@ import { Tones } from "./audio/tones";
 import { setupBuilder } from "./ui/builderPanel";
 import { setupChordPanel } from "./ui/chordPanel";
 import { setupControls } from "./ui/controls";
+import { setupDisplay } from "./ui/display";
 import { setupFileInput } from "./ui/fileInput";
 import { setupHelp } from "./ui/help";
 import { setupNotebook } from "./ui/notebook";
@@ -36,6 +37,7 @@ window.addEventListener("keydown", unlock, { capture: true });
 
 setupTheme();
 setupHelp();
+setupDisplay();
 const transport = setupTransport(player);
 const controls = setupControls(ctx, player, tones, drone, () => unlocked);
 const pad = setupNotePad(tones);

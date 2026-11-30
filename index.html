@@ -227,6 +227,18 @@
             <label class="check"><input id="drone" type="checkbox" disabled /> Drone</label>
             <label class="check"><input id="drone-fifth" type="checkbox" /> +5th</label>
           </div>
+          <div class="field">
+            <div class="field-head"><span>Display</span><span id="disp-hint" class="muted small"></span></div>
+            <div class="group disp-mode" role="group" aria-label="Display mode">
+              <button id="disp-fixed" class="small" title="Absolute names: C, Am7 (V)">Fixed</button>
+              <button id="disp-movable" class="small" title="Relative to the tonic: Do, vi7 (V)">Movable</button>
+            </div>
+            <div class="field-row">
+              <label class="check" id="disp-names-wrap" title="Show the absolute name alongside: vi7 (Am7)"><input id="disp-names" type="checkbox" /> Names</label>
+              <label class="check" id="disp-fixeddo-wrap" title="Single notes as Do Re Mi (C = Do)"><input id="disp-fixeddo" type="checkbox" /> Fixed do</label>
+              <label class="check" id="disp-flats-wrap" title="Spell single notes with flats"><input id="disp-flats" type="checkbox" /> Flats</label>
+            </div>
+          </div>
         </section>
 
         <section class="panel card">
@@ -283,6 +295,8 @@
           <dt><kbd>Z</kbd> row, <kbd>Q</kbd> row</dt><dd>Notes (two octaves, tracker style)</dd>
           <dt><kbd>-</kbd> <kbd>=</kbd></dt><dd>Octave down / up</dd>
           <dt><kbd>Shift</kbd> + <kbd>1</kbd>–<kbd>9</kbd></dt><dd>Play chord</dd>
+          <dt class="help-group">Display</dt>
+          <dt><kbd>V</kbd></dt><dd>Fixed / Movable (relative to the tonic)</dd>
           <dt class="help-group">Other</dt>
           <dt><kbd>?</kbd></dt><dd>This list (command mode)</dd>
           <dt>Double-click a slider</dt><dd>Reset it to its default</dd>

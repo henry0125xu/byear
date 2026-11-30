@@ -1,4 +1,5 @@
 import type { HeldNotes, Tones } from "../audio/tones";
+import { display, onDisplayChange } from "./display";
 import { $, icon, releaseOnPointerUp } from "./dom";
 import { NoteGrid } from "./noteGrid";
 import { Piano } from "./piano";
@@ -25,6 +26,13 @@ export function setupNotePad(tones: Tones): NotePad {
   }
   const noteGrid = new NoteGrid($("note-grid"), playNote);
   const piano = new Piano($("piano"), playNote);
+
+  const relabel = () => {
+    noteGrid.setLabels(display());
+    piano.setLabels(display());
+  };
+  onDisplayChange(relabel);
+  relabel();
 
   const PAD_KEY = "byear.noteView";
   function setView(view: "grid" | "piano"): void {

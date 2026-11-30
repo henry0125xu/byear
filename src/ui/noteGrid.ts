@@ -1,3 +1,4 @@
+import { isRelative, noteLabel, type DisplayOptions } from "../music/degrees";
 import { icon } from "./dom";
 
 const NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
@@ -49,7 +50,10 @@ export class NoteGrid {
           cell.disabled = true;
           cell.classList.add("empty");
         } else {
-          cell.textContent = `${NAMES[pc]}${oct}`;
+          const name = document.createElement("span");
+          name.className = "name";
+          name.textContent = `${NAMES[pc]}${oct}`;
+          cell.append(name);
           cell.addEventListener("pointerdown", (e) => {
             e.preventDefault();
             onPlay(midi);
@@ -78,6 +82,16 @@ export class NoteGrid {
       row.hidden = oct < this.low || oct > high;
     }
     this.rangeLabel.textContent = `${this.low}–${high}`;
+  }
+
+  /** Note names for the display mode (v0.4); in Movable the tonic's cells stand out. */
+  setLabels(o: DisplayOptions): void {
+    const relative = isRelative(o);
+    for (const [midi, cell] of this.cells) {
+      cell.querySelector(".name")!.textContent = noteLabel(midi, o);
+      cell.title = noteLabel(midi, { ...o, mode: "fixed", fixedDo: false });
+      cell.classList.toggle("tonic", relative && noteLabel(midi, o, false) === "Do");
+    }
   }
 
   /** Lit while held (separate from `flash`, so a flash timeout can't turn it off). */

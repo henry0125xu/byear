@@ -428,6 +428,8 @@ kbd {
 .card .field-row, .card > select, .card .field select { font-size: var(--fs-md); }
 .field select, .card > select { width: 100%; }
 .field-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.disp-mode { align-self: flex-start; }
+.disp-mode > button { min-width: 64px; }
 .presets { display: flex; gap: 4px; margin-top: 2px; }
 .presets button { flex: 1; }
 
@@ -632,6 +634,7 @@ body.play-mode #note-pad-panel { border-color: var(--accent); box-shadow: 0 0 0 
 .cell.sharp { background: var(--inset); }
 .cell.sharp:hover { background: var(--hover); }
 .cell.empty { visibility: hidden; }
+.cell.tonic { color: var(--text); font-weight: 700; }
 .grid-row .cell.active, .grid-row .cell.held { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .cell.picked, .key.picked { outline: 2px solid var(--accent); outline-offset: -2px; }
 .cell .keylabel {

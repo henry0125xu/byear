@@ -1,4 +1,4 @@
-import { Midi } from "tonal";
+import { isRelative, noteLabel, type DisplayOptions } from "../music/degrees";
 
 const LOWEST = 21; // A0
 const HIGHEST = 108; // C8
@@ -15,14 +15,26 @@ export class Piano {
       const black = BLACK.has(m % 12);
       el.className = black ? "key black" : "key white";
       el.dataset.midi = String(m);
-      el.title = Midi.midiToNoteName(m, { sharps: true });
-      if (m % 12 === 0) el.textContent = Midi.midiToNoteName(m, { sharps: true });
+      el.title = noteLabel(m, { mode: "fixed", tonic: null, showAbsolute: false, fixedDo: false, flats: false });
+      if (m % 12 === 0) el.textContent = el.title;
       el.addEventListener("pointerdown", (e) => {
         e.preventDefault();
         onPlay(m);
       });
       root.appendChild(el);
       this.keys.set(m, el);
+    }
+  }
+
+  /** Labels for the display mode (v0.4): every C in Fixed, every Do (the tonic) in Movable. */
+  setLabels(o: DisplayOptions): void {
+    const relative = isRelative(o);
+    for (const [m, el] of this.keys) {
+      const absolute = noteLabel(m, { ...o, mode: "fixed", fixedDo: false });
+      const shown = noteLabel(m, o);
+      el.title = shown === absolute ? absolute : `${shown} (${absolute})`;
+      const labelled = relative ? noteLabel(m, o, false) === "Do" : m % 12 === 0;
+      el.textContent = labelled ? shown : "";
     }
   }
 

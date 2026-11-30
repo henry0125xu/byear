@@ -2,6 +2,7 @@ import type { HeldNotes } from "../audio/tones";
 import { DEFAULT_BASE, keyLabels, noteForCode, OCTAVE_DOWN, OCTAVE_UP, rangeName, shiftBase } from "../music/keyboard";
 import type { ChordPanel } from "./chordPanel";
 import type { Controls } from "./controls";
+import { toggleDisplayMode } from "./display";
 import { $ } from "./dom";
 import { helpOpen, toggleHelp } from "./help";
 import type { Notebook } from "./notebook";
@@ -144,6 +145,10 @@ export function setupShortcuts(
       case "l":
       case "L":
         transport.toggleLoop();
+        break;
+      case "v":
+      case "V":
+        toggleDisplayMode();
         break;
       case "m":
       case "M":

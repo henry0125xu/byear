@@ -1,5 +1,6 @@
 import type { Player } from "../audio/player";
 import { parseChord } from "../music/chords";
+import { chordLabel } from "../music/degrees";
 import {
   adjacent,
   chartSections,
@@ -16,6 +17,7 @@ import {
 } from "../workspace/annotations";
 import { MAX_ANNOTATIONS, MAX_NOTE_TEXT, type Annotation, type ChordEntry } from "../workspace/workspace";
 import { workspaceChanged } from "./changes";
+import { display, onDisplayChange } from "./display";
 import { $, fmt } from "./dom";
 
 export interface Notebook {
@@ -57,7 +59,12 @@ export interface NotebookHooks {
 /** Shorter spans than this can't be looped. */
 const MIN_LOOP = 0.05;
 
+/** The stored (absolute) text, used for editing. */
 const textOf = (a: Annotation) => (a.type === "marker" ? a.label : a.type === "chord" ? a.symbol : a.text);
+/** The text shown: chords follow the display mode (Decision #21). */
+const shownOf = (a: Annotation) => (a.type === "chord" ? chordLabel(a.symbol, display()) : textOf(a));
+/** Tooltip: the shown text, the absolute chord if different, and the time. */
+const tipOf = (a: Annotation) => [shownOf(a), ...(shownOf(a) !== textOf(a) ? [textOf(a)] : []), fmt(a.time, 2)].join(" · ");
 
 /**
  * Annotations (v0.3, Decisions #16–19), shown twice: in the lane above the
@@ -97,8 +104,8 @@ export function setupNotebook(player: Player, hooks: NotebookHooks): Notebook {
         el.style.width = `${(Math.max(0, end - a.time) / d) * 100}%`;
         const flag = document.createElement("span");
         flag.className = "flag";
-        flag.textContent = textOf(a);
-        flag.title = `${textOf(a)} · ${fmt(a.time, 2)}`;
+        flag.textContent = shownOf(a);
+        flag.title = tipOf(a);
         flag.dataset.id = a.id;
         el.append(flag);
         if (editing?.id === a.id) {
@@ -139,8 +146,8 @@ export function setupNotebook(player: Player, hooks: NotebookHooks): Notebook {
             el.classList.toggle("custom", a.type === "chord" && !!a.voicing);
             el.classList.toggle("selected", a.id === selected);
             el.dataset.id = a.id;
-            el.textContent = textOf(a);
-            el.title = fmt(a.time, 2);
+            el.textContent = shownOf(a);
+            el.title = tipOf(a);
             body.append(el);
           }
           sec.append(body);
@@ -334,6 +341,8 @@ export function setupNotebook(player: Player, hooks: NotebookHooks): Notebook {
     list = insertAnnotation(list, type === "marker" ? { id, time, type, label: "" } : { id, time, type, text: "" });
     startEdit(id, true);
   }
+
+  onDisplayChange(render);
 
   (function frame() {
     if (!drag) markCurrent();

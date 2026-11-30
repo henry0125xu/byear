@@ -2,8 +2,10 @@ import type { Player } from "../audio/player";
 import { isGuitar, type HeldNotes, type Tones } from "../audio/tones";
 import { guitarVoicing, parseChord, pianoVoicing, type ParsedChord } from "../music/chords";
 import { Midi } from "tonal";
+import { chordLabel } from "../music/degrees";
 import type { ChordEntry } from "../workspace/workspace";
 import { workspaceChanged } from "./changes";
+import { display, onDisplayChange } from "./display";
 import { $, releaseOnPointerUp } from "./dom";
 import { HoldMode } from "./holdMode";
 import type { NotePad } from "./notePad";
@@ -95,7 +97,9 @@ export function setupChordPanel(
       ...chords.map((b, i) => {
         const btn = document.createElement("button");
         btn.className = "chord";
-        btn.title = b.entry.voicing ? `${b.entry.symbol}: ${noteNames(b.entry.voicing)}` : b.entry.symbol;
+        const label = chordLabel(b.entry.symbol, display());
+        const absolute = b.entry.voicing ? `${b.entry.symbol}: ${noteNames(b.entry.voicing)}` : b.entry.symbol;
+        btn.title = label === b.entry.symbol ? absolute : `${label} · ${absolute}`;
         btn.classList.toggle("custom", !!b.entry.voicing);
         const idx = document.createElement("span");
         idx.className = "idx";
@@ -111,7 +115,7 @@ export function setupChordPanel(
           render();
           workspaceChanged();
         });
-        btn.append(idx, b.entry.symbol, del);
+        btn.append(idx, label, del);
         btn.addEventListener("pointerdown", (e) => {
           if (e.target === del) return;
           if (e.shiftKey) return panel.onPin({ ...b.entry });
@@ -147,6 +151,8 @@ export function setupChordPanel(
     input.value = "";
     add({ symbol });
   });
+
+  onDisplayChange(render);
 
   const panel: ChordPanel = {
     press,

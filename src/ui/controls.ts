@@ -3,6 +3,7 @@ import type { Player } from "../audio/player";
 import type { EngineId } from "../audio/stretch";
 import { INSTRUMENTS, isGuitar, isInstrumentId, type InstrumentId, type Tones } from "../audio/tones";
 import { workspaceChanged } from "./changes";
+import { setDisplayTonic } from "./display";
 import { $ } from "./dom";
 
 /** The per-song controls (saved in the workspace). */
@@ -180,6 +181,7 @@ export function setupControls(
   function applyTonic(tonic: string | null): void {
     tonicEl.value = tonic ?? "";
     drone.tonic = tonic;
+    setDisplayTonic(tonic);
     droneEl.disabled = !tonic;
     if (!tonic) droneEl.checked = drone.on = false;
   }
