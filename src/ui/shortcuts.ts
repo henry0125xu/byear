@@ -1,8 +1,9 @@
 import type { HeldNotes } from "../audio/tones";
-import { DEFAULT_BASE, keyLabels, noteForCode, OCTAVE_DOWN, OCTAVE_UP, rangeName, shiftBase } from "../music/keyboard";
+import { isRelative } from "../music/degrees";
+import { DEFAULT_BASE, keyLabels, noteForCode, OCTAVE_DOWN, OCTAVE_UP, rangeName, shiftBase, tonicBase } from "../music/keyboard";
 import type { ChordPanel } from "./chordPanel";
 import type { Controls } from "./controls";
-import { toggleDisplayMode } from "./display";
+import { display, onDisplayChange, toggleDisplayMode } from "./display";
 import type { FocusPanel } from "./focusPanel";
 import { $ } from "./dom";
 import { helpOpen, toggleHelp } from "./help";
@@ -16,7 +17,8 @@ import { NUDGE, type Transport } from "./transport";
  * Two modes (Decision #8), switched with Tab:
  * - command mode (default): letter shortcuts such as L; chord keys 1–9;
  * - play mode: two rows of letter + digit keys play notes (Decision #12),
- *   - / = shift the octave, chords move to Shift+1–9.
+ *   - / = shift the octave, chords move to Shift+1–9. In Movable with a tonic,
+ *   Z is Do on the tonic closest to C3 (Decision #26).
  * Space, [ ], Enter, arrows, Esc and numpad 1–9 (chords) work in both.
  */
 export function setupShortcuts(
@@ -38,7 +40,13 @@ export function setupShortcuts(
   const heldChords = new Map<string, HeldNotes>();
   const heldNotes = new Map<string, HeldNotes>();
   let playMode = false;
-  let base = DEFAULT_BASE;
+
+  /** Note of Z before any octave shift: C3, or the tonic closest to C3 in Movable (Decision #26). */
+  function origin(): number {
+    const o = display();
+    return (isRelative(o) && tonicBase(o.tonic)) || DEFAULT_BASE;
+  }
+  let base = origin();
 
   function releaseAll(): void {
     for (const h of heldChords.values()) h.release();
@@ -50,8 +58,9 @@ export function setupShortcuts(
   function refreshMode(): void {
     const el = $("kb-mode");
     el.classList.toggle("on", playMode);
+    const doKey = isRelative(display()) ? " · Z = Do" : "";
     el.textContent = playMode
-      ? `Play mode ${rangeName(base)} · -/= octave · Shift+1–9 chords · Tab to exit`
+      ? `Play mode ${rangeName(base)}${doKey} · -/= octave · Shift+1–9 chords · Tab to exit`
       : "Tab: play with keyboard";
     document.body.classList.toggle("play-mode", playMode);
     pad.setKeyLabels(playMode ? keyLabels(base) : null);
@@ -63,6 +72,21 @@ export function setupShortcuts(
     heldNotes.clear();
     refreshMode();
   }
+
+  // Changing the tonic or the mode re-bases the keys, keeping the octave shift, and releases held notes.
+  let from = base;
+  onDisplayChange(() => {
+    const next = origin();
+    if (next === from) return;
+    let octaves = Math.round((base - from) / 12);
+    base = next;
+    while (octaves !== 0 && shiftBase(base, octaves) === base) octaves -= Math.sign(octaves);
+    base = shiftBase(base, octaves);
+    from = next;
+    for (const h of heldNotes.values()) h.release();
+    heldNotes.clear();
+    refreshMode();
+  });
 
   window.addEventListener("keydown", (e) => {
     if (helpOpen()) {
