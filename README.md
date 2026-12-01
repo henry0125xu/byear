@@ -11,12 +11,12 @@ Everything runs in the browser. Audio files are never uploaded.
 - **Playback:** open a file (or drop one on the page), see the waveform, set an A/B loop with shortcuts or by dragging, pre-roll before A
 - **Speed and pitch:** 25–125% speed with the pitch kept (Rubber Band, or SoundTouch as a lighter fallback), transpose ±12 semitones, fine-tune ±50 cents
 - **Test tones:** a note grid (or an optional piano view) and chord buttons, with piano, electric piano and guitar sounds, strum and sustain
-- **Chords:** type a symbol (`Am7`, `F#maj7`, `G/B`), or build one from root, quality, tensions and inversion, or pick the notes by hand; keys `1`–`9` play them
+- **Chords:** type a symbol (`Am7`, `F#maj7`, `G/B`) or, once the song has a tonic, a Roman numeral (`vi7`, `bVII`, `V/Ti`), or build one from root, quality, tensions and inversion, or pick the notes by hand; keys `1`–`9` play them
 - **Hold mode:** latch a chord and it's struck again each time the loop returns to A
 - **Tonic drone:** set the song's tonic and play a soft drone under the recording
 - **Fixed / Movable display:** show chords and notes as absolute names (`Am7`, `C#4`) or relative to the tonic (`vi7`, `Do`), with the absolute name alongside if you like; `V` switches
 - **Frequency focus:** filter the recording to Bass, Mid, Treble or a band you sweep, to pick out one part; `F` cycles
-- **Keyboard play mode:** `Tab` turns the computer keyboard into two octaves of notes
+- **Keyboard play mode:** `Tab` turns the computer keyboard into two octaves of notes; in Movable, `Z` starts on the tonic (Do) so the same fingers play the same degrees in any key (optional)
 - **Notebook:** add section markers (`M`), pin the chord you just checked (`P`) and write notes (`N`) on the timeline; the Chart panel reads like a chord chart, highlights where you are, and Shift+click loops a section
 - **Per-song workspace:** loop, speed, pitch, chords, tonic and annotations are saved automatically per file, with JSON export and import
 - Light and dark themes; press `?` for the shortcut list
@@ -30,7 +30,7 @@ Requires Node.js.
 ```sh
 npm install
 npm run dev      # http://localhost:5173
-npm test         # unit tests (chords, tonal labels, workspace and annotations, playback engine)
+npm test         # unit tests (chords, tonal labels and numeral input, keyboard layout, workspace and annotations, playback engine)
 npm run build    # output in dist/
 ```
 

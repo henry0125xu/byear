@@ -390,7 +390,7 @@ Steps (Decisions #20–23; each one is tried before it is committed). All done 2
 - Type chords as Roman numerals when the song has a tonic (Decisions #24–25)
 - The computer keyboard follows the tonic in Movable mode (Decision #26), or stays absolute (Decision #27)
 
-Steps (each one is tried before it is committed):
+Steps (each one is tried before it is committed). All done 2026-12-01:
 
 1. Pure and tested: `parseRoman(input, tonic)` → absolute symbol (round trip with `romanNumeral`, the Tonal Modes examples backwards), and the keyboard base for a tonic
 2. The chord input and chord annotation editing accept numerals; error messages and hints

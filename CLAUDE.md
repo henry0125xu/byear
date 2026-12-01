@@ -43,7 +43,8 @@ npm run build      # tsc + vite build → dist/
 Only pure logic is tested; sound quality and UI are judged by the user.
 
 - [src/music/chords.test.ts](src/music/chords.test.ts): every symbol in Decision #4, slash and 6/9 handling, voicing shapes.
-- [src/music/degrees.test.ts](src/music/degrees.test.ts): the Tonal Modes examples from the proposal, Roman numeral quality and suffix rules, solfege, note labels per display option.
+- [src/music/degrees.test.ts](src/music/degrees.test.ts): the Tonal Modes examples from the proposal, Roman numeral quality and suffix rules, solfege, note labels per display option; numeral input (`parseRoman`: the examples backwards, spelling, a round trip with `romanNumeral` for every root and quality; `resolveChordInput` errors).
+- [src/music/keyboard.test.ts](src/music/keyboard.test.ts): the play-mode layout, octave shifts, `tonicBase`.
 - [src/workspace/workspace.test.ts](src/workspace/workspace.test.ts) and [src/workspace/annotations.test.ts](src/workspace/annotations.test.ts): workspace repair (annotations included), pin time, insert / move / replace, spans, current chord, `,` `.` targets, chart sections.
 - [src/audio/engine.test.ts](src/audio/engine.test.ts): drives `PlaybackEngine` in 128-frame quanta with a click track, for all three engines: playhead vs. audible clicks, first-pass loop resync, pre-roll, end of file, engine switch. Tolerances come from measured values; if a change makes one fail, find out why before loosening it.
 - `tsconfig.json` has `"types": []` so Node types stay out of app code; test files that need Node add `/// <reference types="node" />`.
@@ -61,10 +62,10 @@ Only pure logic is tested; sound quality and UI are judged by the user.
 | [src/music/builder.ts](src/music/builder.ts) | `buildChord(spec)` → label + voicing, built from intervals (not symbols); `nameNotes` names picked notes via `Chord.detect`. Pure, tested |
 | [src/ui/holdMode.ts](src/ui/holdMode.ts) | `HoldMode` (Decision #13): latch a chord, strike it again each time the audible position reaches A; `secondsToNextA` is pure and tested |
 | [src/ui/shortcuts.ts](src/ui/shortcuts.ts) | `setupShortcuts`: all global keys (keydown/keyup), command / play mode (Tab), held chord keys `1`–`9`, held note keys |
-| [src/music/keyboard.ts](src/music/keyboard.ts) | Play-mode layout as data (`PLAY_KEYS` by `KeyboardEvent.code`), octave shift, key labels. Pure, tested |
+| [src/music/keyboard.ts](src/music/keyboard.ts) | Play-mode layout as data (`PLAY_KEYS` by `KeyboardEvent.code`), octave shift (whole octaves only, so the base keeps its pitch class), key labels, `tonicBase` (Z on the tonic closest to C3, Decision #26). Pure, tested |
 | [src/ui/fileInput.ts](src/ui/fileInput.ts) | `setupFileInput`: picker and drag-and-drop, decode |
 | [src/ui/dom.ts](src/ui/dom.ts) | `$`, `fmt`, `releaseOnPointerUp`, `icon(name)` (markup for a line icon from the `<symbol id="i-…">` sprite at the top of index.html) |
-| [src/ui/display.ts](src/ui/display.ts) | Display mode (v0.4): global Fixed / Movable + options (localStorage `byear.display`), the song's tonic mirrored from controls (`setDisplayTonic`), `onDisplayChange` for redraws; Display controls in the Tonic card; `V` |
+| [src/ui/display.ts](src/ui/display.ts) | Display mode (v0.4): global Fixed / Movable + options, including "Z = Do" for play mode (v0.5, Decision #27) (localStorage `byear.display`), the song's tonic mirrored from controls (`setDisplayTonic`), `onDisplayChange` for redraws; Display controls in the Tonic card; `V` |
 | [src/ui/theme.ts](src/ui/theme.ts) | `setupTheme`: Auto / Light / Dark button (localStorage `byear.theme`, absent = Auto); always resolves to `data-theme="light"\|"dark"` on `<html>`. index.html repeats the resolution inline before first paint |
 | [src/ui/help.ts](src/ui/help.ts) | Shortcut list `<dialog>` (`?` key in command mode, `?` header button); global shortcuts pause while it is open |
 | [src/style.css](src/style.css) | Design tokens (light, then one `[data-theme="dark"]` block), two-column layout (main + 272 px sidebar, one column under 900 px) |
@@ -82,7 +83,7 @@ Only pure logic is tested; sound quality and UI are judged by the user.
 | [src/ui/focusPanel.ts](src/ui/focusPanel.ts) | `setupFocus`: Focus buttons and Band slider (log 80 Hz–8 kHz) in the Mix card, `F` cycles; reset to Off on every file open, never saved |
 | [src/audio/drone.ts](src/audio/drone.ts) | `Drone`: synth tonic drone (triangle + sine an octave down, low-passed, tonic in octave 3, optional fifth), fades in/out, `detuneCents` follows the recording |
 | [src/audio/tones.ts](src/audio/tones.ts) | `Tones`: smplr instruments (`INSTRUMENTS`: piano, electric pianos via `ElectricPiano`, several guitar sounds) → `volume` gain (0–2) → limiter (`output`). Choice in localStorage `byear.instrument` |
-| [src/music/degrees.ts](src/music/degrees.ts) | Tonal modes (v0.4, Decisions #20–22): `romanNumeral`, `solfege`, `chordLabel` / `noteLabel` from `DisplayOptions`. Display only, never stored. Pure, tested |
+| [src/music/degrees.ts](src/music/degrees.ts) | Tonal modes (v0.4, Decisions #20–22): `romanNumeral`, `solfege`, `chordLabel` / `noteLabel` from `DisplayOptions`. Numeral input (v0.5, Decisions #24–25): `looksRoman`, `parseRoman` (numeral → absolute symbol), `resolveChordInput` (what the chord box and chord annotations store, or the error). Pure, tested |
 | [src/music/chords.ts](src/music/chords.ts) | `parseChord`, `pianoVoicing`, `guitarVoicing` |
 | [src/ui/waveform.ts](src/ui/waveform.ts) | Canvas waveform: click to seek, drag to make a loop, drag edges to adjust |
 | [src/ui/noteGrid.ts](src/ui/noteGrid.ts) | Default low-key note picker (octave rows × 12 boxes, 4 octaves visible) |
@@ -106,6 +107,8 @@ Only pure logic is tested; sound quality and UI are judged by the user.
 - **Pre-roll only applies to jumps to A** (Enter, Stop with the loop on, play past B, nudging A, `seekToLoopStart`), never to loop wraps, so the loop itself doesn't change.
 - **Annotations (v0.3) live in `notebook.ts`.** One sorted list, rendered twice (lane and chart); both are rebuilt on every change, so they use a home-made double press (`DOUBLE_PRESS_MS`) instead of `dblclick`. During a lane drag the list may be out of order until pointer-up re-sorts it (`moveAnnotation`); `render` sorts a copy. Lane classes are prefixed (`ann-chord`), because a bare `.chord` picks up the chord button style. Shift+click means "pin" on a chord button but "loop to the next of its type" on an annotation.
 - **Labels are derived, never stored (v0.4).** Anything that shows a chord or note name goes through `chordLabel` / `noteLabel` with `display()` and redraws on `onDisplayChange`; inputs, the builder and the workspace stay absolute. The tonic reaches `display()` only through `setDisplayTonic` (called from `applyTonic` in controls.ts).
+- **Typed numerals are converted once (v0.5).** `resolveChordInput` turns `bVII` into the absolute symbol with the current tonic, and that symbol is what is stored; changing the tonic later doesn't change it. Numerals work in Fixed too, whenever there is a tonic. Text is a numeral if it starts with `I V i v b #`, a symbol if it starts with `A`–`G`.
+- **Play mode's base in Movable (v0.5).** `shortcuts.ts` derives the base from `display()`: `tonicBase` when Movable, a tonic and "Z = Do" are all on, else C3. `onDisplayChange` re-bases it (keeping the octave shift) and releases held notes; the note grid labels follow from `keyLabels`.
 - **The recording goes through `Focus`.** `Player.output` → `Focus.input`, `Focus.output` → destination (main.ts). Tones and the drone connect straight to the destination, so they are never filtered.
 - **Per-song vs. global state.** Loop, speed, transpose, cents, chord buttons, tonic and annotations are per song (workspace). Sound, engine, volumes, strum, sustain, pre-roll, note view, display mode and theme are global (their own localStorage keys); frequency focus and the drone are not saved at all. A new per-song field needs: a field + default + repair in `parseWorkspace` (bump `WORKSPACE_VERSION` only for breaking changes), a test, `collect`/`apply` in `workspacePanel.ts`, and a `workspaceChanged()` call where the user changes it. `apply*` methods must not call `workspaceChanged()`.
 - **The drone always starts off** (not saved), so opening the app or a song never makes sound on a work machine. `+5th` and drone volume are global (`byear.droneFifth`, `byear.droneVol`); the tonic is per song.
@@ -143,4 +146,6 @@ Player UX (2026-11-30, after v0.3): Stop / end of file return to where play star
 
 v0.4 Function (Decisions #20–23) is done (2026-11-30): Fixed / Movable display (Roman numerals, solfege, names alongside, fixed do, flats; `V`) and frequency focus (Bass / Mid / Treble / Band; `F`). The user tried each step.
 
-Next: v0.5 Movable Input, planned 2026-11-30 (Decisions #24–26 and the four steps under the v0.5 roadmap in Proposal.md). Not started. Other candidates are in Proposal "Later" and "Future Ideas". The user tries each step before it is committed.
+v0.5 Movable Input (Decisions #24–27) is done (2026-12-01): Roman numerals in the chord box and chord annotations (converted to absolute symbols), play mode with `Z` on the tonic in Movable, and a "Z = Do" option to keep the keys absolute (added after trying step 3). The user tried each step.
+
+Next: nothing planned. Candidates are in Proposal "Later" (solfege roots, zoom, fretboard, per-section tonics, …) and "Future Ideas" (blind mode, quizzes from annotations). The user tries each step before it is committed.

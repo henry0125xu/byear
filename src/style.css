@@ -683,6 +683,7 @@ body.play-mode #note-pad-panel { border-color: var(--accent); box-shadow: 0 0 0 
 .help dt { white-space: nowrap; color: var(--muted); font-size: var(--fs-sm); }
 .help dd { font-size: var(--fs-md); }
 .help dd { margin: 0; }
+.help code { font: var(--fs-xs)/16px var(--mono); color: var(--text); }
 .help .help-group {
   grid-column: 1 / -1;
   margin-top: 12px;
