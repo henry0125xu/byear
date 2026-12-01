@@ -26,9 +26,11 @@ export interface DisplayOptions {
   fixedDo: boolean;
   /** Fixed: spell single notes with flats instead of sharps. */
   flats: boolean;
+  /** Movable: play mode starts on the tonic, Z = Do (Decision #26); off keeps Z = C3 (Decision #27). */
+  keysOnDo: boolean;
 }
 
-export const DEFAULT_DISPLAY: DisplayOptions = { mode: "fixed", tonic: null, showAbsolute: false, fixedDo: false, flats: false };
+export const DEFAULT_DISPLAY: DisplayOptions = { mode: "fixed", tonic: null, showAbsolute: false, fixedDo: false, flats: false, keysOnDo: true };
 
 /** True when labels are relative to a tonic (Movable with a tonic set). */
 export const isRelative = (o: DisplayOptions): o is DisplayOptions & { tonic: string } => o.mode === "movable" && !!o.tonic;

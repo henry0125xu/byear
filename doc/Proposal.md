@@ -334,6 +334,7 @@ All of the questions below were decided on 2026-11-27. Items marked ★ affect v
 | 24 | **Roman numeral input** (v0.5, decided 2026-11-30) | Accepted whenever the song has a tonic, in Fixed and Movable alike (an absolute symbol starts with `A`–`G`, a numeral with `I` `V` `i` `v` `b` `#`, so they can't be confused). Same format as the display (Decision #22): optional `b` / `#`, numeral case for the quality (lower case = minor), `°` `°7` `ø7` `+` markers, the rest as in a chord symbol, optional `/` + solfege bass (`V/Ti`). Converted once to an absolute symbol and stored as that (Decision #21), in the chord input and when editing a chord annotation. Without a tonic: an error asking for one. Solfege roots, the builder and the note grid stay as they are. |
 | 25 | **Spelling of a typed numeral** (v0.5) | By interval from the tonic: `bIII` is a minor third (E → `G`), `#IV` an augmented fourth (F → `B`); the solfege bass likewise (`Fi` = augmented fourth). Double sharps or flats are simplified (`Bbb` → `A`). |
 | 26 | **Computer keyboard in Movable** (v0.5) | With Movable on and a tonic set, play mode starts at the tonic: `Z` is Do, so the `Z` row's white keys play the tonic's major scale and the same fingering means the same degrees in any key. `Z` sits on the tonic closest to C3 (A → A2, D → D3, G → G2; F#/Gb, six semitones either way, goes down). `-` / `=` still shift by octaves; changing the tonic or the mode re-bases it and releases held notes. The note grid, piano and builder are not shifted. |
+| 27 | **Keyboard mapping choice in Movable** (v0.5, added 2026-12-01 after trying step 3) | A "Z = Do" checkbox in the Display options, shown in Movable only, on by default (Decision #26). Off: `Z` stays C3 as in Fixed, for players who think in absolute pitch on the keys while reading labels relative to the tonic. Global, saved with the display options (`byear.display`). |
 
 ---
 
@@ -387,13 +388,14 @@ Steps (Decisions #20–23; each one is tried before it is committed). All done 2
 ## v0.5: Movable Input
 
 - Type chords as Roman numerals when the song has a tonic (Decisions #24–25)
-- The computer keyboard follows the tonic in Movable mode (Decision #26)
+- The computer keyboard follows the tonic in Movable mode (Decision #26), or stays absolute (Decision #27)
 
 Steps (each one is tried before it is committed):
 
 1. Pure and tested: `parseRoman(input, tonic)` → absolute symbol (round trip with `romanNumeral`, the Tonal Modes examples backwards), and the keyboard base for a tonic
 2. The chord input and chord annotation editing accept numerals; error messages and hints
 3. Play mode follows the tonic in Movable; the mode line shows the range
+3a. "Z = Do" option (Decision #27): off keeps Z = C3 in Movable
 4. Help dialog, README and CLAUDE.md
 
 ## Later

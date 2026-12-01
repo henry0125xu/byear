@@ -9,12 +9,12 @@ const KEY = "byear.display";
 type Saved = Omit<DisplayOptions, "tonic">;
 
 function load(): Saved {
-  const d: Saved = { mode: DEFAULT_DISPLAY.mode, showAbsolute: DEFAULT_DISPLAY.showAbsolute, fixedDo: DEFAULT_DISPLAY.fixedDo, flats: DEFAULT_DISPLAY.flats };
+  const d: Saved = { mode: DEFAULT_DISPLAY.mode, showAbsolute: DEFAULT_DISPLAY.showAbsolute, fixedDo: DEFAULT_DISPLAY.fixedDo, flats: DEFAULT_DISPLAY.flats, keysOnDo: DEFAULT_DISPLAY.keysOnDo };
   try {
     const v = JSON.parse(localStorage.getItem(KEY) ?? "null");
     if (v && typeof v === "object") {
       if (v.mode === "fixed" || v.mode === "movable") d.mode = v.mode;
-      for (const k of ["showAbsolute", "fixedDo", "flats"] as const) if (typeof v[k] === "boolean") d[k] = v[k];
+      for (const k of ["showAbsolute", "fixedDo", "flats", "keysOnDo"] as const) if (typeof v[k] === "boolean") d[k] = v[k];
     }
   } catch {
     /* defaults */
@@ -61,9 +61,11 @@ function refreshControls(): void {
   $<HTMLInputElement>("disp-names").checked = opts.showAbsolute;
   $<HTMLInputElement>("disp-fixeddo").checked = opts.fixedDo;
   $<HTMLInputElement>("disp-flats").checked = opts.flats;
+  $<HTMLInputElement>("disp-keysondo").checked = opts.keysOnDo;
   $("disp-names-wrap").hidden = !movable;
   $("disp-fixeddo-wrap").hidden = movable;
   $("disp-flats-wrap").hidden = movable;
+  $("disp-keysondo-wrap").hidden = !movable;
   $("disp-hint").textContent = movable && !opts.tonic ? "Set a tonic" : "";
 }
 
@@ -71,10 +73,11 @@ function refreshControls(): void {
 export function setupDisplay(): void {
   $("disp-fixed").addEventListener("click", () => setDisplayMode("fixed"));
   $("disp-movable").addEventListener("click", () => setDisplayMode("movable"));
-  const check = (id: string, key: "showAbsolute" | "fixedDo" | "flats") =>
+  const check = (id: string, key: "showAbsolute" | "fixedDo" | "flats" | "keysOnDo") =>
     $<HTMLInputElement>(id).addEventListener("change", (e) => set({ [key]: (e.target as HTMLInputElement).checked }));
   check("disp-names", "showAbsolute");
   check("disp-fixeddo", "fixedDo");
   check("disp-flats", "flats");
+  check("disp-keysondo", "keysOnDo");
   refreshControls();
 }

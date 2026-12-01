@@ -18,7 +18,7 @@ import { NUDGE, type Transport } from "./transport";
  * - command mode (default): letter shortcuts such as L; chord keys 1–9;
  * - play mode: two rows of letter + digit keys play notes (Decision #12),
  *   - / = shift the octave, chords move to Shift+1–9. In Movable with a tonic,
- *   Z is Do on the tonic closest to C3 (Decision #26).
+ *   Z is Do on the tonic closest to C3 (Decision #26) unless "Z = Do" is off (#27).
  * Space, [ ], Enter, arrows, Esc and numpad 1–9 (chords) work in both.
  */
 export function setupShortcuts(
@@ -41,10 +41,15 @@ export function setupShortcuts(
   const heldNotes = new Map<string, HeldNotes>();
   let playMode = false;
 
-  /** Note of Z before any octave shift: C3, or the tonic closest to C3 in Movable (Decision #26). */
+  /** Z plays Do: Movable with a tonic and "Z = Do" on (Decisions #26–27). */
+  function keysOnDo(): boolean {
+    const o = display();
+    return isRelative(o) && o.keysOnDo;
+  }
+  /** Note of Z before any octave shift: C3, or the tonic closest to C3 when Z = Do. */
   function origin(): number {
     const o = display();
-    return (isRelative(o) && tonicBase(o.tonic)) || DEFAULT_BASE;
+    return (keysOnDo() && o.tonic && tonicBase(o.tonic)) || DEFAULT_BASE;
   }
   let base = origin();
 
@@ -58,7 +63,7 @@ export function setupShortcuts(
   function refreshMode(): void {
     const el = $("kb-mode");
     el.classList.toggle("on", playMode);
-    const doKey = isRelative(display()) ? " · Z = Do" : "";
+    const doKey = keysOnDo() ? " · Z = Do" : "";
     el.textContent = playMode
       ? `Play mode ${rangeName(base)}${doKey} · -/= octave · Shift+1–9 chords · Tab to exit`
       : "Tab: play with keyboard";
@@ -73,7 +78,7 @@ export function setupShortcuts(
     refreshMode();
   }
 
-  // Changing the tonic or the mode re-bases the keys, keeping the octave shift, and releases held notes.
+  // Changing the tonic, the mode or "Z = Do" re-bases the keys, keeping the octave shift, and releases held notes.
   let from = base;
   onDisplayChange(() => {
     const next = origin();

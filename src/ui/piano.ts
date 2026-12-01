@@ -1,4 +1,4 @@
-import { isRelative, noteLabel, type DisplayOptions } from "../music/degrees";
+import { DEFAULT_DISPLAY, isRelative, noteLabel, type DisplayOptions } from "../music/degrees";
 
 const LOWEST = 21; // A0
 const HIGHEST = 108; // C8
@@ -15,7 +15,7 @@ export class Piano {
       const black = BLACK.has(m % 12);
       el.className = black ? "key black" : "key white";
       el.dataset.midi = String(m);
-      el.title = noteLabel(m, { mode: "fixed", tonic: null, showAbsolute: false, fixedDo: false, flats: false });
+      el.title = noteLabel(m, DEFAULT_DISPLAY);
       if (m % 12 === 0) el.textContent = el.title;
       el.addEventListener("pointerdown", (e) => {
         e.preventDefault();
