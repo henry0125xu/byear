@@ -331,6 +331,9 @@ All of the questions below were decided on 2026-11-27. Items marked ★ affect v
 | 21 | **What follows the display mode** (v0.4) | Display only: chord buttons, chart chips, lane chord flags, note grid and piano labels. Everything typed or stored stays absolute (Data Independent of Display): the chord input, the builder, annotation editing and the workspace. Tooltips always include the absolute name. Typing Roman numerals or solfege is not in v0.4 (Later). |
 | 22 | **Roman numeral derivation** (v0.4) | Root: semitones from the tonic → the table in [Tonal Modes](#tonal-modes). Quality from the parsed intervals: minor third + diminished fifth → lower case with `°` (`m7b5` → `ø7`, `dim7` → `°7`); minor third → lower case; major third + augmented fifth → upper case with `+`; anything else (major, sus, power chords) upper case. The rest of the typed suffix follows, without the quality marker (`Am7` → `vi7`, `Cmaj7` → `Imaj7`, `Asus4` → `VIsus4`). Slash bass as solfege (`G/B` → `V/Ti`). Builder names that don't parse (`Cm7(9)`) use the same rules on their text; note-list names are shown as they are. |
 | 23 | **Frequency focus** (v0.4) | On the recording only (never the test tones or the drone). Off / Bass / Mid / Treble presets, plus Band: a band-pass about an octave wide whose centre is set with a slider (log scale, roughly 80 Hz–8 kHz). Filter values are tuned by ear. Not saved: every app start and file open begins at Off, like the drone. `F` cycles Off → Bass → Mid → Treble → Band (command mode). |
+| 24 | **Roman numeral input** (v0.5, decided 2026-11-30) | Accepted whenever the song has a tonic, in Fixed and Movable alike (an absolute symbol starts with `A`–`G`, a numeral with `I` `V` `i` `v` `b` `#`, so they can't be confused). Same format as the display (Decision #22): optional `b` / `#`, numeral case for the quality (lower case = minor), `°` `°7` `ø7` `+` markers, the rest as in a chord symbol, optional `/` + solfege bass (`V/Ti`). Converted once to an absolute symbol and stored as that (Decision #21), in the chord input and when editing a chord annotation. Without a tonic: an error asking for one. Solfege roots, the builder and the note grid stay as they are. |
+| 25 | **Spelling of a typed numeral** (v0.5) | By interval from the tonic: `bIII` is a minor third (E → `G`), `#IV` an augmented fourth (F → `B`); the solfege bass likewise (`Fi` = augmented fourth). Double sharps or flats are simplified (`Bbb` → `A`). |
+| 26 | **Computer keyboard in Movable** (v0.5) | With Movable on and a tonic set, play mode starts at the tonic: `Z` is Do, so the `Z` row's white keys play the tonic's major scale and the same fingering means the same degrees in any key. `Z` sits on the tonic closest to C3 (A → A2, D → D3, G → G2; F#/Gb, six semitones either way, goes down). `-` / `=` still shift by octaves; changing the tonic or the mode re-bases it and releases held notes. The note grid, piano and builder are not shifted. |
 
 ---
 
@@ -381,10 +384,22 @@ Steps (Decisions #20–23; each one is tried before it is committed). All done 2
 3. Frequency focus: filter after the player output, presets and Band slider, `F`
 4. Help dialog, README and CLAUDE.md
 
+## v0.5: Movable Input
+
+- Type chords as Roman numerals when the song has a tonic (Decisions #24–25)
+- The computer keyboard follows the tonic in Movable mode (Decision #26)
+
+Steps (each one is tried before it is committed):
+
+1. Pure and tested: `parseRoman(input, tonic)` → absolute symbol (round trip with `romanNumeral`, the Tonal Modes examples backwards), and the keyboard base for a tonic
+2. The chord input and chord annotation editing accept numerals; error messages and hints
+3. Play mode follows the tonic in Movable; the mode line shows the range
+4. Help dialog, README and CLAUDE.md
+
 ## Later
 
 - Player UX conveniences (requested and done 2026-11-30): with the loop off, Stop and the end of the file return to where the last Play or jump started (with the loop on, Stop still goes to A); Home / End; `-` `=` `0` for speed in command mode; double-click the waveform to play from there. More may follow.
-- Typing chords as Roman numerals or solfege in Movable mode (e.g. `bVII` with tonic A adds `G`)
+- Typing chord roots as solfege (Roman numerals are v0.5)
 - Waveform and annotation lane zoom (e.g., zoom to the loop)
 - Guitar fretboard view (click a fret to play, show chord shapes)
 - Per-section tonics (tonic-change markers on the timeline)

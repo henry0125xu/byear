@@ -1,4 +1,4 @@
-import { Midi } from "tonal";
+import { Midi, Note } from "tonal";
 
 /**
  * Computer-keyboard note layout (Decision #12): tracker style, two rows.
@@ -65,9 +65,21 @@ export function noteForCode(code: string, base: number): number | null {
   return midi >= LOWEST && midi <= HIGHEST ? midi : null;
 }
 
-/** Moves the base by whole octaves, kept within C1..C6. */
+/** Moves the base by whole octaves within C1..C6; a shift past either end leaves it where it is, so its pitch class holds. */
 export function shiftBase(base: number, octaves: number): number {
-  return Math.min(BASE_MAX, Math.max(BASE_MIN, base + octaves * 12));
+  const next = base + octaves * 12;
+  return next >= BASE_MIN && next <= BASE_MAX ? next : base;
+}
+
+/**
+ * Base for Movable play mode (Decision #26): `Z` on the tonic closest to C3,
+ * so the `Z` row plays the tonic's major scale. F#/Gb, six semitones either
+ * way, goes down. Null if the tonic isn't a note.
+ */
+export function tonicBase(tonic: string): number | null {
+  const c = Note.chroma(tonic);
+  if (typeof c !== "number" || !Number.isFinite(c)) return null;
+  return DEFAULT_BASE + (c <= 5 ? c : c - 12);
 }
 
 /** Key label(s) for each note the keyboard reaches at this base; the overlap shows both, upper row first. */

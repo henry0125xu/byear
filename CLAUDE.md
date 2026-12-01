@@ -143,4 +143,4 @@ Player UX (2026-11-30, after v0.3): Stop / end of file return to where play star
 
 v0.4 Function (Decisions #20–23) is done (2026-11-30): Fixed / Movable display (Roman numerals, solfege, names alongside, fixed do, flats; `V`) and frequency focus (Bass / Mid / Treble / Band; `F`). The user tried each step.
 
-Next: nothing planned. The roadmap's v0.1–v0.4 are done; candidates are in Proposal "Later" (Roman / solfege input, zoom, fretboard, per-section tonics, …) and "Future Ideas" (blind mode, quizzes from annotations). The user tries each step before it is committed.
+Next: v0.5 Movable Input, planned 2026-11-30 (Decisions #24–26 and the four steps under the v0.5 roadmap in Proposal.md). Not started. Other candidates are in Proposal "Later" and "Future Ideas". The user tries each step before it is committed.

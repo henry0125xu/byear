@@ -105,6 +105,80 @@ export function romanNumeral(symbol: string, tonic: string): string | null {
   return numeral + split.rest + (bassName ? `/${bassName}` : "");
 }
 
+/** Interval from the tonic for each numeral, before `b` / `#` (Decision #25). */
+const NUMERAL_STEPS: Record<string, number> = { I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6, VII: 7 };
+/** Interval from the tonic for each solfege syllable of the table (Fi is an augmented fourth). */
+const SOLFEGE_INTERVALS = ["1P", "2m", "2M", "3m", "3M", "4P", "4A", "5P", "6m", "6M", "7m", "7M"];
+const ROMAN_INPUT = /^([#b]?)(VII|VI|IV|V|III|II|I|vii|vi|iv|v|iii|ii|i)(.*)$/;
+
+/** True when typed chord text is meant as a Roman numeral, not a symbol (Decision #24: symbols start with A–G). */
+export const looksRoman = (input: string): boolean => /^[#b]?[IViv]/.test(input.trim());
+
+/** `tonic` moved up by `interval`, double sharps or flats simplified (`Bbb` → `A`, Decision #25). */
+function spellFrom(tonic: string, interval: string): string | null {
+  const note = Note.transpose(tonic, interval);
+  if (!note) return null;
+  return /##|bb/.test(note) ? Note.simplify(note) : note;
+}
+
+/** Interval for a numeral with its accidental: `b` lowers a major step to minor and a perfect one to diminished. */
+function numeralInterval(accidental: string, numeral: string): string {
+  const step = NUMERAL_STEPS[numeral.toUpperCase()];
+  const perfect = step === 1 || step === 4 || step === 5;
+  const quality = accidental === "#" ? "A" : accidental === "b" ? (perfect ? "d" : "m") : perfect ? "P" : "M";
+  return `${step}${quality}`;
+}
+
+/** Slash bass after a numeral: a solfege syllable (`Ti`, any case), or a letter as in a symbol. */
+function bassFrom(text: string, tonic: string): string | null {
+  const i = SOLFEGE.findIndex((s) => s.toLowerCase() === text.toLowerCase());
+  if (i >= 0) return spellFrom(tonic, SOLFEGE_INTERVALS[i]);
+  return /^[A-G](?:#|b)?$/.test(text) ? text : null;
+}
+
+/** The chord-symbol quality for the marker after a numeral, and what follows it. */
+function qualityFromMarker(rest: string, lower: boolean): { quality: string; rest: string } {
+  const rules: [RegExp, string][] = [
+    [/^(?:ø7?|m7b5)/, "m7b5"],
+    [/^(?:°7|o7|dim7)/, "dim7"],
+    [/^(?:°|o(?![a-z])|dim)/, "dim"],
+    [/^(?:\+|aug)/, "aug"],
+  ];
+  for (const [re, quality] of rules) {
+    const m = re.exec(rest);
+    if (m) return { quality, rest: rest.slice(m[0].length) };
+  }
+  return { quality: lower ? "m" : "", rest };
+}
+
+/**
+ * An absolute chord symbol for a typed Roman numeral relative to `tonic`
+ * (Decisions #24–25), the inverse of `romanNumeral`: `bVII` in A → `G`,
+ * `vi7` in C → `Am7`, `V/Ti` in C → `G/B`, `viiø7` → `Bm7b5`. `o` is accepted
+ * for `°`. Null if the text isn't a numeral or the result doesn't parse.
+ */
+export function parseRoman(input: string, tonic: string): string | null {
+  const m = ROMAN_INPUT.exec(input.trim());
+  if (!m || chroma(tonic) === null) return null;
+  const [, accidental, numeral, after] = m;
+  if (numeral !== numeral.toUpperCase() && numeral !== numeral.toLowerCase()) return null;
+  const root = spellFrom(tonic, numeralInterval(accidental, numeral));
+  if (!root) return null;
+  // "6/9" is a chord type, not a slash bass.
+  const slash = /6\/9$/.test(after) ? -1 : after.lastIndexOf("/");
+  let suffix = after;
+  let bass = "";
+  if (slash >= 0) {
+    const b = bassFrom(after.slice(slash + 1), tonic);
+    if (!b) return null;
+    bass = `/${b}`;
+    suffix = after.slice(0, slash);
+  }
+  const q = qualityFromMarker(suffix, numeral === numeral.toLowerCase());
+  const symbol = root + q.quality + q.rest + bass;
+  return parseChord(symbol) ? symbol : null;
+}
+
 /** A chord button's or annotation's label: as typed in Fixed, Roman numeral in Movable (Decisions #20–21). */
 export function chordLabel(symbol: string, o: DisplayOptions): string {
   if (!isRelative(o)) return symbol;

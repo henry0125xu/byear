@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_BASE, keyLabels, noteForCode, PLAY_KEYS, rangeName, shiftBase } from "./keyboard";
+import { DEFAULT_BASE, keyLabels, noteForCode, PLAY_KEYS, rangeName, shiftBase, tonicBase } from "./keyboard";
 
 const notes = (codes: string[], base = 48) => codes.map((c) => noteForCode(c, base));
 
@@ -67,5 +67,34 @@ describe("keyLabels", () => {
     expect(labels.get(64)).toBe("E /");
     expect(labels.get(76)).toBe("P");
     expect(labels.size).toBe(29); // C3..E5
+  });
+});
+
+describe("Movable base (Decision #26)", () => {
+  it("puts Z on the tonic closest to C3", () => {
+    expect(["C", "D", "Eb", "F", "A", "G", "B", "Db"].map(tonicBase)).toEqual([48, 50, 51, 53, 45, 43, 47, 49]);
+  });
+
+  it("F#/Gb goes down", () => {
+    expect(tonicBase("F#")).toBe(42);
+    expect(tonicBase("Gb")).toBe(42);
+  });
+
+  it("the Z row's white keys play the tonic's major scale", () => {
+    const base = tonicBase("A")!;
+    expect(notes(["KeyZ", "KeyX", "KeyC", "KeyV", "KeyB", "KeyN", "KeyM", "Comma"], base)).toEqual([
+      45, 47, 49, 50, 52, 54, 56, 57,
+    ]);
+  });
+
+  it("octave shifts keep the tonic (a shift past C1 or C6 doesn't move)", () => {
+    const base = tonicBase("F#")!;
+    expect(shiftBase(base, -1)).toBe(30);
+    expect(shiftBase(30, -1)).toBe(30);
+    expect(shiftBase(77, 1)).toBe(77); // F5: F6 would be past C6
+  });
+
+  it("is null for a tonic that isn't a note", () => {
+    expect(tonicBase("H")).toBeNull();
   });
 });

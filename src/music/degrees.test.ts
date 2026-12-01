@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chordLabel, DEFAULT_DISPLAY, degreeOf, noteLabel, romanNumeral, solfege, type DisplayOptions } from "./degrees";
+import { chordLabel, DEFAULT_DISPLAY, degreeOf, looksRoman, noteLabel, parseRoman, ROMAN, romanNumeral, solfege, type DisplayOptions } from "./degrees";
 
 const roman = (tonic: string, symbols: string[]) => symbols.map((s) => romanNumeral(s, tonic));
 
@@ -111,5 +111,91 @@ describe("labels by display mode (Decisions #20–21)", () => {
     expect(noteLabel(69, movable("A"))).toBe("Do4");
     expect(noteLabel(67, movable("A"))).toBe("Te4");
     expect(noteLabel(60, movable("Eb"), false)).toBe("La");
+  });
+});
+
+describe("parseRoman: typed numerals (Decisions #24–25)", () => {
+  const parse = (tonic: string, inputs: string[]) => inputs.map((r) => parseRoman(r, tonic));
+
+  it("the Tonal Modes examples backwards", () => {
+    expect(parse("C", ["I", "vi", "IV", "V"])).toEqual(["C", "Am", "F", "G"]);
+    expect(parse("A", ["i", "bVI", "bIII", "bVII"])).toEqual(["Am", "F", "C", "G"]);
+    expect(parse("D", ["I", "bVII", "IV", "I"])).toEqual(["D", "C", "G", "D"]);
+    expect(parseRoman("V/Ti", "C")).toBe("G/B");
+    expect(parseRoman("vi7", "C")).toBe("Am7");
+  });
+
+  it.each([
+    ["Imaj7", "Cmaj7"],
+    ["V7", "G7"],
+    ["Isus4", "Csus4"],
+    ["I5", "C5"],
+    ["I6/9", "C6/9"],
+    ["i6/9", "Cm6/9"],
+    ["Iadd9", "Cadd9"],
+    ["viiø7", "Bm7b5"],
+    ["viiø", "Bm7b5"],
+    ["vii°", "Bdim"],
+    ["viio", "Bdim"],
+    ["vii°7", "Bdim7"],
+    ["viio7", "Bdim7"],
+    ["I+", "Caug"],
+    ["I7#5", "C7#5"],
+    ["iMaj7", "CmMaj7"],
+    ["i9", "Cm9"],
+    ["#IVmaj7", "F#maj7"],
+    ["bII", "Db"],
+    ["bVII7", "Bb7"],
+    ["III/Le", "E/Ab"],
+    ["II/Fi", "D/F#"],
+    ["V7/ti", "G7/B"],
+    ["V/B", "G/B"],
+    ["ii7/Sol", "Dm7/G"],
+  ])("%s in C → %s", (input, expected) => {
+    expect(parseRoman(input, "C")).toBe(expected);
+  });
+
+  it("spells by interval from the tonic", () => {
+    expect(parseRoman("bIII", "E")).toBe("G");
+    expect(parseRoman("#IV", "F")).toBe("B");
+    expect(parseRoman("V/Fi", "Eb")).toBe("Bb/A");
+    expect(parse("Bb", ["I", "vi7", "IV", "V7", "bVII"])).toEqual(["Bb", "Gm7", "Eb", "F7", "Ab"]);
+  });
+
+  it("simplifies double sharps and flats", () => {
+    expect(parseRoman("bIII", "Gb")).toBe("A");
+    expect(parseRoman("#IV", "C#")).toBe("G"); // F##
+    expect(parseRoman("#IV", "F#")).toBe("B#"); // single sharps stay
+    expect(parseRoman("VII", "G#")).toBe("G");
+  });
+
+  it("round trip with romanNumeral for every root and quality", () => {
+    const suffixes = ["", "7", "maj7", "sus4", "add9", "6/9", "9"];
+    const lower = ["", "7", "ø7", "°", "°7", "9", "Maj7"];
+    for (const tonic of ["C", "A", "Eb", "F#"]) {
+      for (const root of ROMAN) {
+        const upper = root;
+        const minor = root.toLowerCase();
+        for (const r of [...suffixes.map((s) => upper + s), ...lower.map((s) => minor + s), upper + "+"]) {
+          const symbol = parseRoman(r, tonic);
+          expect(symbol, `${r} in ${tonic}`).not.toBeNull();
+          expect(romanNumeral(symbol!, tonic), `${r} in ${tonic} → ${symbol}`).toBe(r);
+        }
+      }
+    }
+  });
+
+  it("rejects what isn't a numeral", () => {
+    expect(parseRoman("Am", "C")).toBeNull();
+    expect(parseRoman("Vi", "C")).toBeNull();
+    expect(parseRoman("V/Xa", "C")).toBeNull();
+    expect(parseRoman("Vxyz", "C")).toBeNull();
+    expect(parseRoman("", "C")).toBeNull();
+    expect(parseRoman("V", "H")).toBeNull();
+  });
+
+  it("tells numerals from symbols by the first letter", () => {
+    expect(["V7", "bVII", "#iv", "vi", "Imaj7"].every(looksRoman)).toBe(true);
+    expect(["Am", "Bb7", "G/B", "F#", "Cm7(9)", ""].some(looksRoman)).toBe(false);
   });
 });
