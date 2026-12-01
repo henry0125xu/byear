@@ -179,6 +179,24 @@ export function parseRoman(input: string, tonic: string): string | null {
   return parseChord(symbol) ? symbol : null;
 }
 
+export type ChordInput = { symbol: string } | { error: string };
+
+/**
+ * Typed chord text → the absolute symbol to store (Decision #24): a chord
+ * symbol as typed, or a Roman numeral converted with the song's tonic.
+ * Empty text gives an empty error.
+ */
+export function resolveChordInput(input: string, tonic: string | null): ChordInput {
+  const text = input.trim();
+  if (!text) return { error: "" };
+  if (looksRoman(text)) {
+    if (!tonic) return { error: "Set the tonic to type Roman numerals" };
+    const symbol = parseRoman(text, tonic);
+    return symbol ? { symbol } : { error: `Unknown numeral: ${text}` };
+  }
+  return parseChord(text) ? { symbol: text } : { error: `Unknown chord: ${text}` };
+}
+
 /** A chord button's or annotation's label: as typed in Fixed, Roman numeral in Movable (Decisions #20–21). */
 export function chordLabel(symbol: string, o: DisplayOptions): string {
   if (!isRelative(o)) return symbol;

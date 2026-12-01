@@ -2,7 +2,7 @@ import type { Player } from "../audio/player";
 import { isGuitar, type HeldNotes, type Tones } from "../audio/tones";
 import { guitarVoicing, parseChord, pianoVoicing, type ParsedChord } from "../music/chords";
 import { Midi } from "tonal";
-import { chordLabel } from "../music/degrees";
+import { chordLabel, resolveChordInput } from "../music/degrees";
 import type { ChordEntry } from "../workspace/workspace";
 import { workspaceChanged } from "./changes";
 import { display, onDisplayChange } from "./display";
@@ -142,17 +142,26 @@ export function setupChordPanel(
     e.preventDefault();
     const input = $<HTMLInputElement>("chord-input");
     const err = $("chord-error");
-    const symbol = input.value.trim();
-    if (!parseChord(symbol)) {
-      err.textContent = symbol ? `Unknown chord: ${symbol}` : "";
+    const r = resolveChordInput(input.value, display().tonic);
+    if ("error" in r) {
+      err.textContent = r.error;
       return;
     }
     err.textContent = "";
     input.value = "";
-    add({ symbol });
+    add({ symbol: r.symbol });
   });
 
-  onDisplayChange(render);
+  /** Numerals are accepted once the song has a tonic (Decision #24); the hint says so. */
+  function renderHint(): void {
+    $<HTMLInputElement>("chord-input").placeholder = display().tonic ? "Am7, G/B… or vi7, bVII, V/Ti" : "Am7, F#maj7, G/B…";
+  }
+
+  onDisplayChange(() => {
+    render();
+    renderHint();
+  });
+  renderHint();
 
   const panel: ChordPanel = {
     press,

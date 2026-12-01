@@ -1,6 +1,5 @@
 import type { Player } from "../audio/player";
-import { parseChord } from "../music/chords";
-import { chordLabel } from "../music/degrees";
+import { chordLabel, resolveChordInput } from "../music/degrees";
 import {
   adjacent,
   chartSections,
@@ -213,14 +212,18 @@ export function setupNotebook(player: Player, hooks: NotebookHooks): Notebook {
   }
 
   /**
-   * New text for an annotation, or null if it isn't acceptable. A chord without a
-   * voicing must parse; a builder chord's name is only a label (as on its button).
+   * New text for an annotation, or why it isn't acceptable. A chord without a
+   * voicing must parse or be a numeral (Decision #24, stored as the absolute
+   * symbol); a builder chord's name is only a label (as on its button), but a
+   * numeral that converts is still converted.
    */
-  function validate(a: Annotation, text: string): Partial<Annotation> | null {
-    if (!text) return null;
-    if (a.type === "marker") return { label: text };
-    if (a.type === "chord") return a.voicing || parseChord(text) ? { symbol: text } : null;
-    return { text };
+  function validate(a: Annotation, text: string): { patch: Partial<Annotation> } | { error: string } {
+    if (!text) return { error: "" };
+    if (a.type === "marker") return { patch: { label: text } };
+    if (a.type === "note") return { patch: { text } };
+    const r = resolveChordInput(text, display().tonic);
+    if ("symbol" in r) return { patch: { symbol: r.symbol } };
+    return a.voicing ? { patch: { symbol: text } } : r;
   }
 
   function editor(a: Annotation): HTMLInputElement {
@@ -228,15 +231,17 @@ export function setupNotebook(player: Player, hooks: NotebookHooks): Notebook {
     input.className = "ann-edit";
     input.maxLength = a.type === "note" ? MAX_NOTE_TEXT : 40;
     input.classList.toggle("wide", a.type === "note");
-    input.placeholder = a.type === "marker" ? "Section name" : a.type === "chord" ? "Chord" : "Note";
+    input.placeholder = a.type === "marker" ? "Section name" : a.type === "chord" ? (display().tonic ? "Chord or numeral" : "Chord") : "Note";
     input.value = editing?.isNew ? "" : textOf(a);
     let done = false;
     const finish = (commit: boolean) => {
       if (done || !editing) return;
       const { id, isNew } = editing;
-      const patch = commit ? validate(a, input.value.trim()) : null;
-      if (commit && !patch && input.value.trim() && document.activeElement === input) {
+      const result = commit ? validate(a, input.value.trim()) : null;
+      const patch = result && "patch" in result ? result.patch : null;
+      if (result && "error" in result && result.error && document.activeElement === input) {
         input.classList.add("invalid"); // Enter on a bad chord: keep editing
+        input.title = result.error;
         return;
       }
       done = true;
@@ -253,7 +258,10 @@ export function setupNotebook(player: Player, hooks: NotebookHooks): Notebook {
         finish(e.key === "Enter");
       }
     });
-    input.addEventListener("input", () => input.classList.remove("invalid"));
+    input.addEventListener("input", () => {
+      input.classList.remove("invalid");
+      input.title = "";
+    });
     input.addEventListener("blur", () => finish(true));
     requestAnimationFrame(() => {
       input.focus();

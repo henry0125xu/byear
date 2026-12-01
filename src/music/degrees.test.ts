@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chordLabel, DEFAULT_DISPLAY, degreeOf, looksRoman, noteLabel, parseRoman, ROMAN, romanNumeral, solfege, type DisplayOptions } from "./degrees";
+import { chordLabel, DEFAULT_DISPLAY, degreeOf, looksRoman, noteLabel, parseRoman, resolveChordInput, ROMAN, romanNumeral, solfege, type DisplayOptions } from "./degrees";
 
 const roman = (tonic: string, symbols: string[]) => symbols.map((s) => romanNumeral(s, tonic));
 
@@ -197,5 +197,21 @@ describe("parseRoman: typed numerals (Decisions #24–25)", () => {
   it("tells numerals from symbols by the first letter", () => {
     expect(["V7", "bVII", "#iv", "vi", "Imaj7"].every(looksRoman)).toBe(true);
     expect(["Am", "Bb7", "G/B", "F#", "Cm7(9)", ""].some(looksRoman)).toBe(false);
+  });
+});
+
+describe("resolveChordInput (Decision #24)", () => {
+  it("keeps symbols as typed, with or without a tonic", () => {
+    expect(resolveChordInput(" Bb7 ", null)).toEqual({ symbol: "Bb7" });
+    expect(resolveChordInput("G/B", "A")).toEqual({ symbol: "G/B" });
+  });
+  it("converts numerals with the tonic", () => {
+    expect(resolveChordInput("bVII", "A")).toEqual({ symbol: "G" });
+  });
+  it("explains what went wrong", () => {
+    expect(resolveChordInput("", "C")).toEqual({ error: "" });
+    expect(resolveChordInput("V7", null)).toEqual({ error: "Set the tonic to type Roman numerals" });
+    expect(resolveChordInput("Vxyz", "C")).toEqual({ error: "Unknown numeral: Vxyz" });
+    expect(resolveChordInput("Hm", "C")).toEqual({ error: "Unknown chord: Hm" });
   });
 });
