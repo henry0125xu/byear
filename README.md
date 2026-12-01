@@ -1,3 +1,5 @@
+<img src="public/favicon.svg" alt="" width="64" height="64" />
+
 # ByEar
 
 A small web app for transcribing songs by ear, aimed at guitar players. Load a recording, loop the bar you're working on, slow it down, and check your guesses against it with test notes and chords. It also works as ear training with headphones and no instrument.
