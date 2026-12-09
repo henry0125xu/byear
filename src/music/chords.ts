@@ -71,3 +71,17 @@ export function guitarVoicing(chord: ParsedChord): number[] {
   }
   return notes;
 }
+
+/**
+ * Bass: only the slash bass (else the root), in E2..D#3 (Decision #29). The bass guitar's own
+ * lowest octave (E1, 41 Hz) was inaudible on headphones and laptop speakers.
+ */
+export function bassVoicing(chord: ParsedChord): number[] {
+  return [atOrAbove(chord.bass ?? chord.root, 40)];
+}
+
+/** The voicing for a sound's style (Decisions #3, #29). */
+export function voiceChord(chord: ParsedChord, style: "piano" | "guitar" | "bass"): number[] {
+  if (style === "bass") return bassVoicing(chord);
+  return style === "guitar" ? guitarVoicing(chord) : pianoVoicing(chord);
+}

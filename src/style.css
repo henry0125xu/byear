@@ -249,6 +249,14 @@ select option { background: var(--panel); color: var(--text); }
   select option:checked:hover, select option:checked:focus-visible { background: var(--accent-soft); }
   select option::checkmark { order: 1; margin-left: auto; padding-left: 12px; font-size: var(--fs-sm); }
   select option:not(:checked)::checkmark { visibility: hidden; }
+  select optgroup {
+    padding-top: 4px;
+    color: var(--muted);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+  }
+  select optgroup + optgroup { margin-top: 4px; border-top: 1px solid var(--border); }
+  select optgroup option { color: var(--text); font-weight: 400; }
 }
 
 input[type="text"], #chord-input {

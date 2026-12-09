@@ -1,7 +1,14 @@
 import type { Drone } from "../audio/drone";
 import type { Player } from "../audio/player";
 import type { EngineId } from "../audio/stretch";
-import { INSTRUMENTS, isGuitar, isInstrumentId, type InstrumentId, type Tones } from "../audio/tones";
+import {
+  INSTRUMENT_GROUPS,
+  INSTRUMENTS,
+  instrument,
+  isInstrumentId,
+  type InstrumentId,
+  type Tones,
+} from "../audio/tones";
 import { workspaceChanged } from "./changes";
 import { setDisplayTonic } from "./display";
 import { $ } from "./dom";
@@ -154,21 +161,31 @@ export function setupControls(
       .catch(() => (status.textContent = "sample load failed (offline?)"));
   }
 
-  // Sound (remembered). Switching to a guitar sound turns strum on; to piano, off.
+  // Sound (remembered), grouped by family. Switching to a sound with a different strum default
+  // (plucked vs. not) sets the Strum checkbox to it (Decision #30).
   const INSTRUMENT_KEY = "byear.instrument";
   const instrumentEl = $<HTMLSelectElement>("instrument");
   const strumEl = $<HTMLInputElement>("strum");
   instrumentEl.replaceChildren(
-    ...Object.entries(INSTRUMENTS).map(([id, { label }]) => new Option(label, id)),
+    ...INSTRUMENT_GROUPS.map((group) => {
+      const el = document.createElement("optgroup");
+      el.label = group;
+      el.append(
+        ...Object.entries(INSTRUMENTS)
+          .filter(([, def]) => def.group === group)
+          .map(([id, { label }]) => new Option(label, id)),
+      );
+      return el;
+    }),
   );
   const savedInstrument = localStorage.getItem(INSTRUMENT_KEY);
   tones.current = isInstrumentId(savedInstrument) ? savedInstrument : "piano";
   instrumentEl.value = tones.current;
-  strumEl.checked = isGuitar(tones.current);
+  strumEl.checked = instrument(tones.current).strum;
   instrumentEl.addEventListener("change", () => {
-    const wasGuitar = isGuitar(tones.current);
+    const wasStrum = instrument(tones.current).strum;
     tones.current = instrumentEl.value as InstrumentId;
-    if (isGuitar(tones.current) !== wasGuitar) strumEl.checked = isGuitar(tones.current);
+    if (instrument(tones.current).strum !== wasStrum) strumEl.checked = instrument(tones.current).strum;
     localStorage.setItem(INSTRUMENT_KEY, tones.current);
     if (isUnlocked()) loadInstrument();
   });

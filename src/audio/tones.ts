@@ -1,32 +1,61 @@
 import { CacheStorage, ElectricPiano, Soundfont } from "smplr";
 
-/**
- * Test-tone sounds. `guitar` ones get the guitar voicing and strum by default.
- * `kit: "epiano"` uses smplr's ElectricPiano (multi-sampled recordings);
- * everything else is a General MIDI soundfont.
- */
+/** Families, in the order the Sound select lists them (Decision #28). */
+export const INSTRUMENT_GROUPS = ["Piano", "Electric piano", "Guitar", "Bass"] as const;
+export type InstrumentGroup = (typeof INSTRUMENT_GROUPS)[number];
+
+/** How a chord symbol is voiced on this sound (Decisions #3, #29). */
+export type VoicingStyle = "piano" | "guitar" | "bass";
+
+interface InstrumentDef {
+  label: string;
+  group: InstrumentGroup;
+  sample: string;
+  /** A GM soundfont kit, or "epiano" for smplr's ElectricPiano (multi-sampled recordings). */
+  kit: "MusyngKite" | "FluidR3_GM" | "epiano";
+  voicing: VoicingStyle;
+  /** Strum is on by default for this sound (Decision #30). */
+  strum: boolean;
+}
+
+const gm = (
+  label: string,
+  group: InstrumentGroup,
+  sample: string,
+  more: Partial<InstrumentDef> = {},
+): InstrumentDef => ({ label, group, sample, kit: "MusyngKite", voicing: "piano", strum: false, ...more });
+const guitar = { voicing: "guitar", strum: true } as const;
+const bass = { voicing: "bass" } as const;
+
+/** Test-tone sounds. Ids are stored in localStorage, so existing ones must not change. */
 export const INSTRUMENTS = {
-  piano: { label: "Piano", sample: "acoustic_grand_piano", kit: "MusyngKite", guitar: false },
-  "ep-rhodes": { label: "E.Piano · Rhodes-like", sample: "electric_piano_1", kit: "MusyngKite", guitar: false },
-  "ep-wurli": { label: "E.Piano · Wurlitzer", sample: "WurlitzerEP200", kit: "epiano", guitar: false },
-  "ep-cp80": { label: "E.Piano · CP80", sample: "CP80", kit: "epiano", guitar: false },
-  "ep-fm": { label: "E.Piano · FM (TX81Z)", sample: "TX81Z", kit: "epiano", guitar: false },
-  "guitar-steel": { label: "Guitar · steel", sample: "acoustic_guitar_steel", kit: "MusyngKite", guitar: true },
-  "guitar-steel-fluid": { label: "Guitar · steel (FluidR3)", sample: "acoustic_guitar_steel", kit: "FluidR3_GM", guitar: true },
-  "guitar-nylon": { label: "Guitar · nylon", sample: "acoustic_guitar_nylon", kit: "MusyngKite", guitar: true },
-  "guitar-clean": { label: "Electric · clean", sample: "electric_guitar_clean", kit: "MusyngKite", guitar: true },
-  "guitar-jazz": { label: "Electric · jazz", sample: "electric_guitar_jazz", kit: "MusyngKite", guitar: true },
-  "guitar-overdrive": { label: "Electric · overdrive", sample: "overdriven_guitar", kit: "MusyngKite", guitar: true },
-  "guitar-distortion": { label: "Electric · distortion", sample: "distortion_guitar", kit: "MusyngKite", guitar: true },
-} as const;
+  piano: gm("Piano", "Piano", "acoustic_grand_piano"),
+  "ep-rhodes": gm("E.Piano · Rhodes-like", "Electric piano", "electric_piano_1"),
+  "ep-wurli": gm("E.Piano · Wurlitzer", "Electric piano", "WurlitzerEP200", { kit: "epiano" }),
+  "ep-cp80": gm("E.Piano · CP80", "Electric piano", "CP80", { kit: "epiano" }),
+  "ep-fm": gm("E.Piano · FM (TX81Z)", "Electric piano", "TX81Z", { kit: "epiano" }),
+  "guitar-steel": gm("Guitar · steel", "Guitar", "acoustic_guitar_steel", guitar),
+  "guitar-steel-fluid": gm("Guitar · steel (FluidR3)", "Guitar", "acoustic_guitar_steel", { ...guitar, kit: "FluidR3_GM" }),
+  "guitar-nylon": gm("Guitar · nylon", "Guitar", "acoustic_guitar_nylon", guitar),
+  "guitar-clean": gm("Electric · clean", "Guitar", "electric_guitar_clean", guitar),
+  "guitar-jazz": gm("Electric · jazz", "Guitar", "electric_guitar_jazz", guitar),
+  "guitar-overdrive": gm("Electric · overdrive", "Guitar", "overdriven_guitar", guitar),
+  "guitar-distortion": gm("Electric · distortion", "Guitar", "distortion_guitar", guitar),
+  "bass-finger": gm("Bass · finger", "Bass", "electric_bass_finger", bass),
+  "bass-pick": gm("Bass · pick", "Bass", "electric_bass_pick", bass),
+  "bass-fretless": gm("Bass · fretless", "Bass", "fretless_bass", bass),
+  "bass-slap": gm("Bass · slap", "Bass", "slap_bass_1", bass),
+  "bass-upright": gm("Bass · upright", "Bass", "acoustic_bass", bass),
+  "bass-synth": gm("Bass · synth", "Bass", "synth_bass_1", bass),
+} satisfies Record<string, InstrumentDef>;
 
 export type InstrumentId = keyof typeof INSTRUMENTS;
 
 export function isInstrumentId(v: string | null): v is InstrumentId {
   return v !== null && v in INSTRUMENTS;
 }
-export function isGuitar(id: InstrumentId): boolean {
-  return INSTRUMENTS[id].guitar;
+export function instrument(id: InstrumentId): InstrumentDef {
+  return INSTRUMENTS[id];
 }
 
 const STRUM_GAP = 0.025; // seconds between strings
@@ -84,7 +113,7 @@ export class Tones {
   load(id: InstrumentId): Promise<Instrument> {
     let p = this.instruments.get(id);
     if (!p) {
-      const { sample, kit } = INSTRUMENTS[id];
+      const { sample, kit } = instrument(id);
       const common = { destination: this.volume, storage: this.storage };
       const inst: Instrument =
         kit === "epiano"

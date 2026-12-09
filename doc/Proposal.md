@@ -137,9 +137,9 @@ Note: quality drops noticeably below about 50%. This is expected.
 
 ### Instrument Sounds
 
-- Piano
-- Acoustic guitar
-- (Later: electric guitar, bass)
+- Piano, electric pianos
+- Acoustic and electric guitars
+- (v0.6) Bass, woodwinds, brass, strings, harp, organs and accordion, mallets, music box and "crystal" sounds, and instruments common in film and animation scores (see [v0.6: More Sounds](#v06-more-sounds))
 
 ### Mix Balance
 
@@ -335,6 +335,10 @@ All of the questions below were decided on 2026-11-27. Items marked ★ affect v
 | 25 | **Spelling of a typed numeral** (v0.5) | By interval from the tonic: `bIII` is a minor third (E → `G`), `#IV` an augmented fourth (F → `B`); the solfege bass likewise (`Fi` = augmented fourth). Double sharps or flats are simplified (`Bbb` → `A`). |
 | 26 | **Computer keyboard in Movable** (v0.5) | With Movable on and a tonic set, play mode starts at the tonic: `Z` is Do, so the `Z` row's white keys play the tonic's major scale and the same fingering means the same degrees in any key. `Z` sits on the tonic closest to C3 (A → A2, D → D3, G → G2; F#/Gb, six semitones either way, goes down). `-` / `=` still shift by octaves; changing the tonic or the mode re-bases it and releases held notes. The note grid, piano and builder are not shifted. |
 | 27 | **Keyboard mapping choice in Movable** (v0.5, added 2026-12-01 after trying step 3) | A "Z = Do" checkbox in the Display options, shown in Movable only, on by default (Decision #26). Off: `Z` stays C3 as in Fixed, for players who think in absolute pitch on the keys while reading labels relative to the tonic. Global, saved with the display options (`byear.display`). |
+| 28 | **Instrument list** (v0.6, decided 2026-12-09) | The full list (about 60 sounds), grouped by family in the Sound select (`<optgroup>`): Piano, Electric piano, Guitar, Bass, Woodwinds, Brass, Strings & harp, Organ & reeds, Mallets, Music box & crystal, World. Sources: the General MIDI soundfonts already in use, plus smplr's `Mallet` (multi-sampled xylophone, vibraphone, tubular bells, balafon) and possibly `Versilian` (VCSL, CC0). Existing ids stay, so a saved choice keeps working. |
+| 29 | **Bass voicing** (v0.6) | A bass sound plays only the chord's bass note: the slash bass if there is one, else the root, in E2–D#3 (the bass guitar's own lowest octave, E1–D#2, was inaudible on headphones when tried). Builder chords (fixed voicing, Decision #15) play only their lowest note, as built. Single notes are unchanged. Every other non-guitar sound, single-line instruments included (flute, trumpet), plays the piano voicing: hearing the chord is the point. |
+| 30 | **Default strum** (v0.6) | Each sound has a strum default instead of "is a guitar": plucked sounds (guitars, harp, koto, shamisen, banjo, sitar, …) default to strum, the rest to block. Switching to a sound with a different default sets the Strum checkbox, as before. The voicing (piano / guitar / bass) is a separate field. |
+| 31 | **Chinese instruments** (v0.6) | Neither GM nor smplr has erhu, pipa, dizi or yangqin. v0.6 offers the nearest GM sounds (koto for guzheng, shanai for suona, shakuhachi / pan flute for xiao and dizi, dulcimer for yangqin), labelled as stand-ins. Real samples need a source whose licence fits GPL; that is Later. |
 
 ---
 
@@ -398,6 +402,20 @@ Steps (each one is tried before it is committed). All done 2026-12-01:
 3a. "Z = Do" option (Decision #27): off keeps Z = C3 in Movable
 4. Help dialog, README and CLAUDE.md
 
+## v0.6: More Sounds
+
+- Many more test-tone sounds, grouped by family (Decision #28)
+- Bass sounds play the chord's bass note (Decision #29); strum defaults per sound (Decision #30)
+- World sounds for film and animation, with GM stand-ins for Chinese instruments (Decision #31)
+
+Steps (each one is tried before it is committed):
+
+1. Structure: `INSTRUMENTS` gets `group`, `voicing` (`piano` / `guitar` / `bass`) and `strum`; the Sound select is grouped; bass sounds and `bassVoicing` (tested)
+2. Orchestral: woodwinds, brass, strings, harp, organs, accordion, harmonica. Sustained sounds load the soundfont loop data (`loadLoopData`) so held notes don't run out; check by ear
+3. Mallets and crystal: smplr `Mallet` kit (xylophone, vibraphone, tubular bells), marimba, glockenspiel, music box, celesta, kalimba, tinkle bell, `fx_3_crystal`
+4. World: GM stand-ins (Decision #31) and balafon; look through `Versilian` for anything worth adding
+5. Help dialog, README and CLAUDE.md
+
 ## Later
 
 - Player UX conveniences (requested and done 2026-11-30): with the loop off, Stop and the end of the file return to where the last Play or jump started (with the loop on, Stop still goes to A); Home / End; `-` `=` `0` for speed in command mode; double-click the waveform to play from there. More may follow.
@@ -406,7 +424,7 @@ Steps (each one is tried before it is committed). All done 2026-12-01:
 - Guitar fretboard view (click a fret to play, show chord shapes)
 - Per-section tonics (tonic-change markers on the timeline)
 - Scale library and progression library
-- More instrument sounds
+- Real Chinese instrument samples (erhu, guzheng, pipa, dizi, yangqin), once a GPL-compatible source is found (Decision #31)
 - PWA or desktop wrapper
 
 ---

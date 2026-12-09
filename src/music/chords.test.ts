@@ -1,6 +1,6 @@
 import { Interval, Note } from "tonal";
 import { describe, expect, it } from "vitest";
-import { guitarVoicing, parseChord, pianoVoicing, type ParsedChord } from "./chords";
+import { bassVoicing, guitarVoicing, parseChord, pianoVoicing, voiceChord, type ParsedChord } from "./chords";
 
 /** Semitones above the root, so the tests don't depend on tonal's interval spelling. */
 const semis = (c: ParsedChord) => c.intervals.map((iv) => Interval.semitones(iv));
@@ -156,3 +156,27 @@ describe("guitarVoicing", () => {
 function v0Chroma(v: number[]): number {
   return v[0] % 12;
 }
+
+describe("bassVoicing (Decision #29)", () => {
+  it("plays only the root, in E2..D#3", () => {
+    expect(bassVoicing(parsed("E"))).toEqual([40]); // E2
+    expect(bassVoicing(parsed("Am7"))).toEqual([45]); // A2
+    expect(bassVoicing(parsed("C"))).toEqual([48]); // C3
+    expect(bassVoicing(parsed("D#dim"))).toEqual([51]); // D#3
+  });
+
+  it("plays the slash bass instead of the root", () => {
+    expect(bassVoicing(parsed("G/B"))).toEqual([47]); // B2
+    expect(bassVoicing(parsed("Am7/G"))).toEqual([43]); // G2
+    expect(bassVoicing(parsed("C6/9"))).toEqual([48]); // not a slash chord
+  });
+});
+
+describe("voiceChord", () => {
+  it("picks the voicing for the sound's style", () => {
+    const c = parsed("Am7");
+    expect(voiceChord(c, "piano")).toEqual(pianoVoicing(c));
+    expect(voiceChord(c, "guitar")).toEqual(guitarVoicing(c));
+    expect(voiceChord(c, "bass")).toEqual(bassVoicing(c));
+  });
+});

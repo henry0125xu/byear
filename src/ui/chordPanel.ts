@@ -1,6 +1,6 @@
 import type { Player } from "../audio/player";
-import { isGuitar, type HeldNotes, type Tones } from "../audio/tones";
-import { guitarVoicing, parseChord, pianoVoicing, type ParsedChord } from "../music/chords";
+import { instrument, type HeldNotes, type Tones } from "../audio/tones";
+import { parseChord, voiceChord, type ParsedChord } from "../music/chords";
 import { Midi } from "tonal";
 import { chordLabel, resolveChordInput } from "../music/degrees";
 import type { ChordEntry } from "../workspace/workspace";
@@ -51,11 +51,15 @@ export function setupChordPanel(
   /** A copy, so it can still be pinned after its button is removed. */
   let last: ChordEntry | null = null;
 
-  /** A builder voicing is played as built; a symbol follows the sound (guitar or piano voicing). */
+  /**
+   * A builder voicing is played as built (a bass sound takes only its lowest note);
+   * a symbol follows the sound's voicing style (piano, guitar or bass).
+   */
   function notesOf(b: Button): number[] {
-    if (b.entry.voicing) return b.entry.voicing;
+    const style = instrument(tones.current).voicing;
+    if (b.entry.voicing) return style === "bass" ? [Math.min(...b.entry.voicing)] : b.entry.voicing;
     if (!b.parsed) return [];
-    return isGuitar(tones.current) ? guitarVoicing(b.parsed) : pianoVoicing(b.parsed);
+    return voiceChord(b.parsed, style);
   }
 
   /** Starts notes (now, or at context time `at`); they sound until `release()` unless `duration` is given. */
