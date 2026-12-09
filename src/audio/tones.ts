@@ -12,6 +12,7 @@ export const INSTRUMENT_GROUPS = [
   "Organ & reeds",
   "Mallets",
   "Music box & crystal",
+  "World",
 ] as const;
 export type InstrumentGroup = (typeof INSTRUMENT_GROUPS)[number];
 
@@ -137,6 +138,31 @@ export const INSTRUMENTS = {
   "tinkle-bell": gm("Tinkle bell", "Music box & crystal", "tinkle_bell"),
   crystal: gm("Crystal (FX)", "Music box & crystal", "fx_3_crystal"),
   halo: gm("Halo pad", "Music box & crystal", "pad_7_halo"),
+  // "≈" marks a stand-in for an instrument no sample set has (Decision #31).
+  "dan-tranh": vcsl("Dan tranh (≈ guzheng)", "World", "Chordophones/Zithers/Dan Tranh - Normal", [47, 84], {
+    strum: true,
+  }),
+  "dan-tranh-vibrato": vcsl("Dan tranh · vibrato", "World", "Chordophones/Zithers/Dan Tranh - Vibrato", [47, 84], {
+    strum: true,
+  }),
+  koto: gm("Koto", "World", "koto", { strum: true }),
+  shamisen: gm("Shamisen (≈ sanxian)", "World", "shamisen", { strum: true }),
+  dulcimer: gm("Dulcimer (≈ yangqin)", "World", "dulcimer"),
+  shakuhachi: gm("Shakuhachi (≈ xiao)", "World", "shakuhachi", loop),
+  "pan-flute": gm("Pan flute", "World", "pan_flute", loop),
+  ocarina: gm("Ocarina", "World", "ocarina", loop),
+  whistle: gm("Whistle (≈ tin whistle)", "World", "whistle", loop),
+  shanai: gm("Shanai (≈ suona)", "World", "shanai"),
+  sitar: gm("Sitar", "World", "sitar", { strum: true }),
+  "folk-harp": vcsl("Folk harp", "World", "Chordophones/Composite Chordophones/Folk Harp", [36, 93], { strum: true }),
+  fiddle: gm("Fiddle", "World", "fiddle", loop),
+  bagpipe: gm("Bagpipe", "World", "bagpipe", loop),
+  banjo: gm("Banjo", "World", "banjo", { strum: true }),
+  mbira: vcsl("Mbira", "World", "Idiophones/Plucked Idiophones/Mbira dzaVadzimu Nyamaropa, Zimbabwe, Low B", [46, 86], {
+    strum: true,
+  }),
+  balafon: vcsl("Balafon", "World", STRUCK + "Balafon - Traditional Mallet", [60, 91]),
+  "steel-drums": gm("Steel drums", "World", "steel_drums"),
 } satisfies Record<string, InstrumentDef>;
 
 export type InstrumentId = keyof typeof INSTRUMENTS;
