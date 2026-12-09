@@ -12,7 +12,7 @@ Everything runs in the browser. Audio files are never uploaded.
 
 - **Playback:** open a file (or drop one on the page), see the waveform, set an A/B loop with shortcuts or by dragging, pre-roll before A
 - **Speed and pitch:** 25–125% speed with the pitch kept (Rubber Band, or SoundTouch as a lighter fallback), transpose ±12 semitones, fine-tune ±50 cents
-- **Test tones:** a note grid (or an optional piano view) and chord buttons, with piano, electric piano and guitar sounds, strum and sustain
+- **Test tones:** a note grid (or an optional piano view) and chord buttons, with about 80 sounds grouped by family (piano, electric piano, guitar, bass, woodwinds, brass, strings and harp, organs and accordion, mallets, music box and crystal, world instruments), strum and sustain. Bass sounds play only the chord's bass note
 - **Chords:** type a symbol (`Am7`, `F#maj7`, `G/B`) or, once the song has a tonic, a Roman numeral (`vi7`, `bVII`, `V/Ti`), or build one from root, quality, tensions and inversion, or pick the notes by hand; keys `1`–`9` play them
 - **Hold mode:** latch a chord and it's struck again each time the loop returns to A
 - **Tonic drone:** set the song's tonic and play a soft drone under the recording
@@ -46,7 +46,8 @@ Built with TypeScript, Vite and plain DOM. Audio is processed in an AudioWorklet
 
 - [Rubber Band](https://breakfastquay.com/rubberband/) via `rubberband-wasm`: time-stretch and pitch shift
 - [SoundTouch](https://www.surina.net/soundtouch/) via `soundtouchjs`: fallback engine
-- [smplr](https://github.com/danigb/smplr): sampled instruments (soundfonts from gleitz/midi-js-soundfonts)
+- [smplr](https://github.com/danigb/smplr): sampled instruments (soundfonts from gleitz/midi-js-soundfonts, loop points from goldst.dev)
+- [Versilian Community Sample Library](https://github.com/sgossner/VCSL) (CC0): recorded mallets, kalimba, wine glasses, dan tranh, folk harp, mbira and balafon
 - [tonal](https://github.com/tonaljs/tonal): chord parsing and note math
 
 ## License

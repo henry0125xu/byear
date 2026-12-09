@@ -335,7 +335,7 @@ All of the questions below were decided on 2026-11-27. Items marked ★ affect v
 | 25 | **Spelling of a typed numeral** (v0.5) | By interval from the tonic: `bIII` is a minor third (E → `G`), `#IV` an augmented fourth (F → `B`); the solfege bass likewise (`Fi` = augmented fourth). Double sharps or flats are simplified (`Bbb` → `A`). |
 | 26 | **Computer keyboard in Movable** (v0.5) | With Movable on and a tonic set, play mode starts at the tonic: `Z` is Do, so the `Z` row's white keys play the tonic's major scale and the same fingering means the same degrees in any key. `Z` sits on the tonic closest to C3 (A → A2, D → D3, G → G2; F#/Gb, six semitones either way, goes down). `-` / `=` still shift by octaves; changing the tonic or the mode re-bases it and releases held notes. The note grid, piano and builder are not shifted. |
 | 27 | **Keyboard mapping choice in Movable** (v0.5, added 2026-12-01 after trying step 3) | A "Z = Do" checkbox in the Display options, shown in Movable only, on by default (Decision #26). Off: `Z` stays C3 as in Fixed, for players who think in absolute pitch on the keys while reading labels relative to the tonic. Global, saved with the display options (`byear.display`). |
-| 28 | **Instrument list** (v0.6, decided 2026-12-09) | The full list (about 60 sounds), grouped by family in the Sound select (`<optgroup>`): Piano, Electric piano, Guitar, Bass, Woodwinds, Brass, Strings & harp, Organ & reeds, Mallets, Music box & crystal, World. Sources: the General MIDI soundfonts already in use, plus smplr's `Mallet` (multi-sampled xylophone, vibraphone, tubular bells, balafon) and possibly `Versilian` (VCSL, CC0). Existing ids stay, so a saved choice keeps working. |
+| 28 | **Instrument list** (v0.6, decided 2026-12-09) | The full list (about 80 sounds once VCSL was added), grouped by family in the Sound select (`<optgroup>`): Piano, Electric piano, Guitar, Bass, Woodwinds, Brass, Strings & harp, Organ & reeds, Mallets, Music box & crystal, World. Sources: the General MIDI soundfonts already in use, plus recordings from the Versilian Community Sample Library (VCSL, CC0) through smplr's `Versilian`, which also covers what `Mallet` offers. Existing ids stay, so a saved choice keeps working. |
 | 29 | **Bass voicing** (v0.6) | A bass sound plays only the chord's bass note: the slash bass if there is one, else the root, in E2–D#3 (the bass guitar's own lowest octave, E1–D#2, was inaudible on headphones when tried). Builder chords (fixed voicing, Decision #15) play only their lowest note, as built. Single notes are unchanged. Every other non-guitar sound, single-line instruments included (flute, trumpet), plays the piano voicing: hearing the chord is the point. |
 | 30 | **Default strum** (v0.6) | Each sound has a strum default instead of "is a guitar": plucked sounds (guitars, harp, koto, shamisen, banjo, sitar, …) default to strum, the rest to block. Switching to a sound with a different default sets the Strum checkbox, as before. The voicing (piano / guitar / bass) is a separate field. |
 | 31 | **Chinese instruments** (v0.6) | Neither GM nor smplr has erhu, pipa, dizi or yangqin. v0.6 offers the nearest sounds (the VCSL dan tranh for guzheng, shamisen for sanxian, shanai for suona, shakuhachi for xiao, dulcimer for yangqin), marked with "≈" in the label. Erhu and pipa have no stand-in. Real samples need a source whose licence fits GPL; that is Later. |
@@ -407,15 +407,16 @@ Steps (each one is tried before it is committed). All done 2026-12-01:
 
 - Many more test-tone sounds, grouped by family (Decision #28)
 - Bass sounds play the chord's bass note (Decision #29); strum defaults per sound (Decision #30)
-- World sounds for film and animation, with GM stand-ins for Chinese instruments (Decision #31)
+- World sounds for film and animation, with stand-ins for Chinese instruments (Decision #31)
+- Recorded instruments keep every note audible by moving it by octaves (Decision #32)
 
-Steps (each one is tried before it is committed):
+Steps (each one is tried before it is committed). All done 2026-12-09:
 
 1. Structure: `INSTRUMENTS` gets `group`, `voicing` (`piano` / `guitar` / `bass`) and `strum`; the Sound select is grouped; bass sounds and `bassVoicing` (tested)
 2. Orchestral: woodwinds, brass, strings, harp, organs, accordion, harmonica. Sustained sounds load the soundfont loop data (`loadLoopData`) so held notes don't run out (the samples last about 3 s); decaying sounds (pizzicato, harp) don't loop. MusyngKite has no loop file for clarinet, alto sax, muted trumpet, trombone, horn, tuba, the string ensemble and the tango accordion, so those fade after about 3 s; check by ear
 3. Mallets and crystal: VCSL recordings (xylophone, marimba, vibraphone soft / hard / bowed, glockenspiel, tubular bells, kalimba, hand chimes, wine glasses) with out-of-range notes moved by octaves (Decision #32); GM music box, celesta, tinkle bell, `fx_3_crystal`, halo pad
 4. World: from VCSL the dan tranh (a Vietnamese zither of the guzheng family, the closest to a guzheng), folk harp, mbira and balafon; from GM koto, shamisen, dulcimer, shakuhachi, pan flute, ocarina, whistle, shanai, sitar, fiddle, bagpipe, banjo, steel drums. Stand-ins are marked with "≈" in the label (`Shanai (≈ suona)`). Every VCSL range was checked for gaps (none). Not added: VCSL didgeridoo and Nepalese hand bells (under an octave), psaltery, the VCSL ocarina (GM covers more keys); nothing in either set stands in for the erhu or pipa
-5. Help dialog, README and CLAUDE.md
+5. README and CLAUDE.md (no new shortcuts, so the help dialog is unchanged)
 
 ## Later
 
