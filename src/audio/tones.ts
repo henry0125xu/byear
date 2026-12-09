@@ -1,4 +1,4 @@
-import { CacheStorage, ElectricPiano, Soundfont } from "smplr";
+import { CacheStorage, ElectricPiano, Soundfont, Versilian } from "smplr";
 
 /** Families, in the order the Sound select lists them (Decision #28). */
 export const INSTRUMENT_GROUPS = [
@@ -10,6 +10,8 @@ export const INSTRUMENT_GROUPS = [
   "Brass",
   "Strings & harp",
   "Organ & reeds",
+  "Mallets",
+  "Music box & crystal",
 ] as const;
 export type InstrumentGroup = (typeof INSTRUMENT_GROUPS)[number];
 
@@ -20,8 +22,11 @@ interface InstrumentDef {
   label: string;
   group: InstrumentGroup;
   sample: string;
-  /** A GM soundfont kit, or "epiano" for smplr's ElectricPiano (multi-sampled recordings). */
-  kit: "MusyngKite" | "FluidR3_GM" | "epiano";
+  /**
+   * A GM soundfont kit, "epiano" for smplr's ElectricPiano, or "vcsl" for the Versilian Community
+   * Sample Library (CC0 recordings; `sample` is the path without ".sfz").
+   */
+  kit: "MusyngKite" | "FluidR3_GM" | "epiano" | "vcsl";
   voicing: VoicingStyle;
   /** Strum is on by default for this sound (Decision #30). */
   strum: boolean;
@@ -30,6 +35,11 @@ interface InstrumentDef {
    * (the samples last about 3 s). Only where a loop file exists; never on decaying sounds.
    */
   loop: boolean;
+  /**
+   * Lowest and highest MIDI note that has a sample. Notes outside it would be silent,
+   * so `fitRange` moves them by octaves. GM sounds cover every key and leave it out.
+   */
+  range?: readonly [number, number];
 }
 
 const gm = (
@@ -41,6 +51,15 @@ const gm = (
 const guitar = { voicing: "guitar", strum: true } as const;
 const bass = { voicing: "bass" } as const;
 const loop = { loop: true } as const;
+/** A VCSL instrument (recorded, so it rings and decays naturally; no loops). */
+const vcsl = (
+  label: string,
+  group: InstrumentGroup,
+  path: string,
+  range: readonly [number, number],
+  more: Partial<InstrumentDef> = {},
+): InstrumentDef => gm(label, group, path, { kit: "vcsl", range, ...more });
+const STRUCK = "Idiophones/Struck Idiophones/";
 
 /** Test-tone sounds. Ids are stored in localStorage, so existing ones must not change. */
 export const INSTRUMENTS = {
@@ -96,6 +115,28 @@ export const INSTRUMENTS = {
   accordion: gm("Accordion", "Organ & reeds", "accordion", loop),
   "accordion-tango": gm("Accordion · tango", "Organ & reeds", "tango_accordion"),
   harmonica: gm("Harmonica", "Organ & reeds", "harmonica", loop),
+  xylophone: vcsl("Xylophone", "Mallets", STRUCK + "Xylophone - Medium Mallets", [55, 85]),
+  marimba: vcsl("Marimba", "Mallets", STRUCK + "Marimba", [41, 85]),
+  "vibes-soft": vcsl("Vibraphone · soft", "Mallets", STRUCK + "Vibraphone - Soft Mallets", [53, 89]),
+  "vibes-hard": vcsl("Vibraphone · hard", "Mallets", STRUCK + "Vibraphone - Hard Mallets", [53, 89]),
+  "vibes-bowed": vcsl("Vibraphone · bowed", "Mallets", STRUCK + "Vibraphone - Bowed", [57, 89]),
+  glockenspiel: vcsl("Glockenspiel", "Mallets", STRUCK + "Glockenspiel", [67, 97]),
+  "tubular-bells": vcsl("Tubular bells", "Mallets", STRUCK + "Tubular Bells 1", [60, 77]),
+  "music-box": gm("Music box", "Music box & crystal", "music_box"),
+  celesta: gm("Celesta", "Music box & crystal", "celesta"),
+  kalimba: vcsl("Kalimba", "Music box & crystal", "Idiophones/Plucked Idiophones/Kalimba, Tanzania", [43, 98], {
+    strum: true,
+  }),
+  "hand-chimes": vcsl("Hand chimes", "Music box & crystal", STRUCK + "Hand Chimes", [60, 97]),
+  "wine-glasses": vcsl(
+    "Wine glasses",
+    "Music box & crystal",
+    "Idiophones/Friction Idiophones/Wine Glasses - Slow",
+    [74, 87],
+  ),
+  "tinkle-bell": gm("Tinkle bell", "Music box & crystal", "tinkle_bell"),
+  crystal: gm("Crystal (FX)", "Music box & crystal", "fx_3_crystal"),
+  halo: gm("Halo pad", "Music box & crystal", "pad_7_halo"),
 } satisfies Record<string, InstrumentDef>;
 
 export type InstrumentId = keyof typeof INSTRUMENTS;
@@ -105,6 +146,25 @@ export function isInstrumentId(v: string | null): v is InstrumentId {
 }
 export function instrument(id: InstrumentId): InstrumentDef {
   return INSTRUMENTS[id];
+}
+
+/**
+ * Moves notes into `range` by whole octaves, so the pitch class stays (Decision #32). A chord
+ * moves as a whole first (lowest note into range), keeping its shape; notes still above the
+ * top fold down one by one. A range under an octave can leave a note outside; it is kept.
+ */
+export function fitRange(midi: number[], range: readonly [number, number] | undefined): number[] {
+  if (!range || midi.length === 0) return midi;
+  const [lo, hi] = range;
+  const low = Math.min(...midi);
+  let shift = 0;
+  while (low + shift < lo) shift += 12;
+  while (low + shift - 12 >= lo && Math.max(...midi) + shift > hi) shift -= 12;
+  return midi.map((m) => {
+    let n = m + shift;
+    while (n > hi && n - 12 >= lo) n -= 12;
+    return n;
+  });
 }
 
 const STRUM_GAP = 0.025; // seconds between strings
@@ -118,7 +178,7 @@ export interface HeldNotes {
   release(at?: number): void;
 }
 
-type Instrument = ReturnType<typeof Soundfont> | ReturnType<typeof ElectricPiano>;
+type Instrument = ReturnType<typeof Soundfont> | ReturnType<typeof ElectricPiano> | ReturnType<typeof Versilian>;
 
 /** Input range the saturator covers (the curve spans ±1, so the signal is scaled down by this first). */
 const SATURATION_RANGE = 4;
@@ -167,7 +227,9 @@ export class Tones {
       const inst: Instrument =
         kit === "epiano"
           ? ElectricPiano(this.ctx, { ...common, instrument: sample })
-          : Soundfont(this.ctx, { ...common, instrument: sample, kit, loadLoopData: loop });
+          : kit === "vcsl"
+            ? Versilian(this.ctx, { ...common, instrument: sample })
+            : Soundfont(this.ctx, { ...common, instrument: sample, kit, loadLoopData: loop });
       p = inst.ready.then(() => inst);
       p.catch(() => this.instruments.delete(id)); // allow a retry
       this.instruments.set(id, p);
@@ -180,7 +242,8 @@ export class Tones {
    * `duration` if given. Samples may still be loading; release still works.
    */
   start(midi: number[], opts: { strum?: boolean; duration?: number; at?: number } = {}): HeldNotes {
-    const sorted = [...midi].sort((a, b) => a - b);
+    // Out-of-range notes would be silent on a recorded instrument; the display keeps the asked pitch.
+    const sorted = fitRange(midi, instrument(this.current).range).sort((a, b) => a - b);
     const stops: ((time?: number) => void)[] = [];
     let startedAt = -1;
     let releaseAt = -1;

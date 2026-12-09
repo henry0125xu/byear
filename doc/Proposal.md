@@ -339,6 +339,7 @@ All of the questions below were decided on 2026-11-27. Items marked ★ affect v
 | 29 | **Bass voicing** (v0.6) | A bass sound plays only the chord's bass note: the slash bass if there is one, else the root, in E2–D#3 (the bass guitar's own lowest octave, E1–D#2, was inaudible on headphones when tried). Builder chords (fixed voicing, Decision #15) play only their lowest note, as built. Single notes are unchanged. Every other non-guitar sound, single-line instruments included (flute, trumpet), plays the piano voicing: hearing the chord is the point. |
 | 30 | **Default strum** (v0.6) | Each sound has a strum default instead of "is a guitar": plucked sounds (guitars, harp, koto, shamisen, banjo, sitar, …) default to strum, the rest to block. Switching to a sound with a different default sets the Strum checkbox, as before. The voicing (piano / guitar / bass) is a separate field. |
 | 31 | **Chinese instruments** (v0.6) | Neither GM nor smplr has erhu, pipa, dizi or yangqin. v0.6 offers the nearest GM sounds (koto for guzheng, shanai for suona, shakuhachi / pan flute for xiao and dizi, dulcimer for yangqin), labelled as stand-ins. Real samples need a source whose licence fits GPL; that is Later. |
+| 32 | **Out-of-range notes** (v0.6, step 3) | Recorded (VCSL) instruments only have samples over their real range (glockenspiel G4–C#7, wine glasses D5–D#6), and a note outside it would be silent. Such notes are moved by whole octaves, so the pitch class stays (like the glockenspiel sounding two octaves above the written note): a chord moves as a whole first, keeping its shape, then any note still above the top folds down. Only the sound changes; the note grid and piano show the pitch that was asked for. GM sounds cover every key and are not moved. |
 
 ---
 
@@ -412,8 +413,8 @@ Steps (each one is tried before it is committed):
 
 1. Structure: `INSTRUMENTS` gets `group`, `voicing` (`piano` / `guitar` / `bass`) and `strum`; the Sound select is grouped; bass sounds and `bassVoicing` (tested)
 2. Orchestral: woodwinds, brass, strings, harp, organs, accordion, harmonica. Sustained sounds load the soundfont loop data (`loadLoopData`) so held notes don't run out (the samples last about 3 s); decaying sounds (pizzicato, harp) don't loop. MusyngKite has no loop file for clarinet, alto sax, muted trumpet, trombone, horn, tuba, the string ensemble and the tango accordion, so those fade after about 3 s; check by ear
-3. Mallets and crystal: smplr `Mallet` kit (xylophone, vibraphone, tubular bells), marimba, glockenspiel, music box, celesta, kalimba, tinkle bell, `fx_3_crystal`
-4. World: GM stand-ins (Decision #31) and balafon; look through `Versilian` for anything worth adding
+3. Mallets and crystal: VCSL recordings (xylophone, marimba, vibraphone soft / hard / bowed, glockenspiel, tubular bells, kalimba, hand chimes, wine glasses) with out-of-range notes moved by octaves (Decision #32); GM music box, celesta, tinkle bell, `fx_3_crystal`, halo pad
+4. World: GM stand-ins (Decision #31), balafon, and from VCSL the dan tranh (a Vietnamese zither of the guzheng family) and mbira; look through the rest of VCSL
 5. Help dialog, README and CLAUDE.md
 
 ## Later
