@@ -411,7 +411,7 @@ Steps (each one is tried before it is committed). All done 2026-12-01:
 Steps (each one is tried before it is committed):
 
 1. Structure: `INSTRUMENTS` gets `group`, `voicing` (`piano` / `guitar` / `bass`) and `strum`; the Sound select is grouped; bass sounds and `bassVoicing` (tested)
-2. Orchestral: woodwinds, brass, strings, harp, organs, accordion, harmonica. Sustained sounds load the soundfont loop data (`loadLoopData`) so held notes don't run out; check by ear
+2. Orchestral: woodwinds, brass, strings, harp, organs, accordion, harmonica. Sustained sounds load the soundfont loop data (`loadLoopData`) so held notes don't run out (the samples last about 3 s); decaying sounds (pizzicato, harp) don't loop. MusyngKite has no loop file for clarinet, alto sax, muted trumpet, trombone, horn, tuba, the string ensemble and the tango accordion, so those fade after about 3 s; check by ear
 3. Mallets and crystal: smplr `Mallet` kit (xylophone, vibraphone, tubular bells), marimba, glockenspiel, music box, celesta, kalimba, tinkle bell, `fx_3_crystal`
 4. World: GM stand-ins (Decision #31) and balafon; look through `Versilian` for anything worth adding
 5. Help dialog, README and CLAUDE.md

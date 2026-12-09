@@ -1,7 +1,16 @@
 import { CacheStorage, ElectricPiano, Soundfont } from "smplr";
 
 /** Families, in the order the Sound select lists them (Decision #28). */
-export const INSTRUMENT_GROUPS = ["Piano", "Electric piano", "Guitar", "Bass"] as const;
+export const INSTRUMENT_GROUPS = [
+  "Piano",
+  "Electric piano",
+  "Guitar",
+  "Bass",
+  "Woodwinds",
+  "Brass",
+  "Strings & harp",
+  "Organ & reeds",
+] as const;
 export type InstrumentGroup = (typeof INSTRUMENT_GROUPS)[number];
 
 /** How a chord symbol is voiced on this sound (Decisions #3, #29). */
@@ -16,6 +25,11 @@ interface InstrumentDef {
   voicing: VoicingStyle;
   /** Strum is on by default for this sound (Decision #30). */
   strum: boolean;
+  /**
+   * Sustained sound: load the soundfont's loop points so a held note doesn't run out
+   * (the samples last about 3 s). Only where a loop file exists; never on decaying sounds.
+   */
+  loop: boolean;
 }
 
 const gm = (
@@ -23,9 +37,10 @@ const gm = (
   group: InstrumentGroup,
   sample: string,
   more: Partial<InstrumentDef> = {},
-): InstrumentDef => ({ label, group, sample, kit: "MusyngKite", voicing: "piano", strum: false, ...more });
+): InstrumentDef => ({ label, group, sample, kit: "MusyngKite", voicing: "piano", strum: false, loop: false, ...more });
 const guitar = { voicing: "guitar", strum: true } as const;
 const bass = { voicing: "bass" } as const;
+const loop = { loop: true } as const;
 
 /** Test-tone sounds. Ids are stored in localStorage, so existing ones must not change. */
 export const INSTRUMENTS = {
@@ -47,6 +62,40 @@ export const INSTRUMENTS = {
   "bass-slap": gm("Bass · slap", "Bass", "slap_bass_1", bass),
   "bass-upright": gm("Bass · upright", "Bass", "acoustic_bass", bass),
   "bass-synth": gm("Bass · synth", "Bass", "synth_bass_1", bass),
+  // MusyngKite has no loop file for clarinet, alto sax, muted trumpet, trombone, horn, tuba,
+  // the string ensemble and the tango accordion: held notes on those fade after about 3 s.
+  flute: gm("Flute", "Woodwinds", "flute", loop),
+  piccolo: gm("Piccolo", "Woodwinds", "piccolo", loop),
+  recorder: gm("Recorder", "Woodwinds", "recorder", loop),
+  clarinet: gm("Clarinet", "Woodwinds", "clarinet"),
+  oboe: gm("Oboe", "Woodwinds", "oboe", loop),
+  "english-horn": gm("English horn", "Woodwinds", "english_horn", loop),
+  bassoon: gm("Bassoon", "Woodwinds", "bassoon", loop),
+  "sax-soprano": gm("Sax · soprano", "Woodwinds", "soprano_sax", loop),
+  "sax-alto": gm("Sax · alto", "Woodwinds", "alto_sax"),
+  "sax-tenor": gm("Sax · tenor", "Woodwinds", "tenor_sax", loop),
+  "sax-baritone": gm("Sax · baritone", "Woodwinds", "baritone_sax", loop),
+  trumpet: gm("Trumpet", "Brass", "trumpet", loop),
+  "trumpet-muted": gm("Trumpet · muted", "Brass", "muted_trumpet"),
+  trombone: gm("Trombone", "Brass", "trombone"),
+  horn: gm("French horn", "Brass", "french_horn"),
+  tuba: gm("Tuba", "Brass", "tuba"),
+  "brass-section": gm("Brass section", "Brass", "brass_section", loop),
+  violin: gm("Violin", "Strings & harp", "violin", loop),
+  viola: gm("Viola", "Strings & harp", "viola", loop),
+  cello: gm("Cello", "Strings & harp", "cello", loop),
+  contrabass: gm("Contrabass", "Strings & harp", "contrabass", { ...loop, ...bass }),
+  "strings-ensemble": gm("Strings · ensemble", "Strings & harp", "string_ensemble_1"),
+  "strings-tremolo": gm("Strings · tremolo", "Strings & harp", "tremolo_strings", loop),
+  "strings-pizzicato": gm("Strings · pizzicato", "Strings & harp", "pizzicato_strings"),
+  harp: gm("Harp", "Strings & harp", "orchestral_harp", { strum: true }),
+  "organ-pipe": gm("Pipe organ", "Organ & reeds", "church_organ", loop),
+  "organ-drawbar": gm("Organ · drawbar", "Organ & reeds", "drawbar_organ", loop),
+  "organ-rock": gm("Organ · rock", "Organ & reeds", "rock_organ", loop),
+  "organ-reed": gm("Organ · reed", "Organ & reeds", "reed_organ", loop),
+  accordion: gm("Accordion", "Organ & reeds", "accordion", loop),
+  "accordion-tango": gm("Accordion · tango", "Organ & reeds", "tango_accordion"),
+  harmonica: gm("Harmonica", "Organ & reeds", "harmonica", loop),
 } satisfies Record<string, InstrumentDef>;
 
 export type InstrumentId = keyof typeof INSTRUMENTS;
@@ -113,12 +162,12 @@ export class Tones {
   load(id: InstrumentId): Promise<Instrument> {
     let p = this.instruments.get(id);
     if (!p) {
-      const { sample, kit } = instrument(id);
+      const { sample, kit, loop } = instrument(id);
       const common = { destination: this.volume, storage: this.storage };
       const inst: Instrument =
         kit === "epiano"
           ? ElectricPiano(this.ctx, { ...common, instrument: sample })
-          : Soundfont(this.ctx, { ...common, instrument: sample, kit });
+          : Soundfont(this.ctx, { ...common, instrument: sample, kit, loadLoopData: loop });
       p = inst.ready.then(() => inst);
       p.catch(() => this.instruments.delete(id)); // allow a retry
       this.instruments.set(id, p);

@@ -1,5 +1,6 @@
+import { getElectricPianoNames, getSoundfontNames } from "smplr";
 import { describe, expect, it } from "vitest";
-import { tanhCurve } from "./tones";
+import { INSTRUMENT_GROUPS, INSTRUMENTS, tanhCurve } from "./tones";
 
 describe("tanhCurve (tone saturator)", () => {
   const curve = tanhCurve();
@@ -24,5 +25,26 @@ describe("tanhCurve (tone saturator)", () => {
   it("never exceeds ±1, so it can't clip", () => {
     expect(Math.max(...curve)).toBeLessThanOrEqual(1);
     expect(Math.min(...curve)).toBeGreaterThanOrEqual(-1);
+  });
+});
+
+describe("INSTRUMENTS", () => {
+  const defs = Object.values(INSTRUMENTS);
+
+  it("names samples that exist", () => {
+    const gm = new Set(getSoundfontNames());
+    const ep = new Set(getElectricPianoNames());
+    for (const def of defs) {
+      expect(def.kit === "epiano" ? ep.has(def.sample) : gm.has(def.sample), def.label).toBe(true);
+    }
+  });
+
+  it("fills every group, in the listed order", () => {
+    const used = [...new Set(defs.map((d) => d.group))];
+    expect(used).toEqual([...INSTRUMENT_GROUPS]);
+  });
+
+  it("has unique labels", () => {
+    expect(new Set(defs.map((d) => d.label)).size).toBe(defs.length);
   });
 });
